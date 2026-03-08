@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Admin User - Grace Fellowship CMS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .setup-card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .setup-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .setup-header h1 {
+      color: #667eea;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .step-badge {
+      background: #667eea;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 15px;
+    }
+    .status-message {
+      padding: 15px;
+      border-radius: 10px;
+      margin: 15px 0;
+      display: none;
+    }
+    .status-success {
+      background: #d1fae5;
+      color: #065f46;
+      border-left: 4px solid #10b981;
+    }
+    .status-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border-left: 4px solid #ef4444;
+    }
+    .status-info {
+      background: #dbeafe;
+      color: #1e40af;
+      border-left: 4px solid #3b82f6;
+    }
+    .btn-primary-custom {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      padding: 12px 30px;
+      border-radius: 10px;
+      color: white;
+      font-weight: 600;
+      width: 100%;
+      transition: transform 0.2s;
+    }
+    .btn-primary-custom:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+    .form-label {
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+    .form-control {
+      border-radius: 10px;
+      border: 2px solid #e5e7eb;
+      padding: 12px;
+    }
+    .form-control:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    .note {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 15px 0;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="setup-card">
+    <div class="setup-header">
+      <h1>🔐 Admin Account Setup</h1>
+      <p class="text-muted">Create your first admin user for Grace Fellowship CMS</p>
+    </div>
+
+    <div class="note">
+      <strong>⚠️ First Time Setup:</strong> This page will create an admin user using Supabase Auth API. 
+      Make sure you've run the database schema first!
+    </div>
+
+    <form id="create-admin-form">
+      <div class="mb-3">
+        <label class="form-label">First Name</label>
+        <input type="text" class="form-control" id="first-name" value="Pastor" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Last Name</label>
+        <input type="text" class="form-control" id="last-name" value="Admin" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Phone</label>
+        <input type="tel" class="form-control" id="phone" value="+231880369397">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-control" id="email" value="admin@gracefellowship.org" required>
+        <small class="text-muted">This will be your admin login email</small>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-control" id="password" value="Admin123!" required>
+        <small class="text-muted">Minimum 8 characters</small>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Confirm Password</label>
+        <input type="password" class="form-control" id="confirm-password" value="Admin123!" required>
+      </div>
+
+      <div id="status-message" class="status-message"></div>
+
+      <button type="submit" class="btn-primary-custom" id="create-btn">
+        Create Admin Account
+      </button>
+    </form>
+
+    <div class="text-center mt-3">
+      <a href="login.html" class="text-muted">Already have an account? Login</a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0"></script>
+  <script>
+    const SUPABASE_URL = 'https://fqfqdbrtqigaaddenhjz.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_JoTPHzVPx_CRhWfjEecdkA_hXY8hVmh';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function showMessage(message, type) {
+      const statusEl = document.getElementById('status-message');
+      statusEl.className = `status-message status-${type}`;
+      statusEl.innerHTML = message;
+      statusEl.style.display = 'block';
+    }
+
+    document.getElementById('create-admin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const firstName = document.getElementById('first-name').value.trim();
+      const lastName = document.getElementById('last-name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirm-password').value;
+      const btn = document.getElementById('create-btn');
+
+      // Validation
+      if (!firstName || !lastName || !email || !password) {
+        showMessage('❌ Please fill in all required fields', 'error');
+        return;
+      }
+
+      if (password.length < 8) {
+        showMessage('❌ Password must be at least 8 characters', 'error');
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showMessage('❌ Passwords do not match', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Creating account...';
+      showMessage('⏳ Creating admin account...', 'info');
+
+      try {
+        // Step 1: Create auth user (with email confirmation disabled)
+        const { data: authData, error: authError } = await supabase.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            data: {
+              first_name: firstName,
+              last_name: lastName,
+              phone: phone,
+              role: 'admin'
+            },
+            emailRedirectTo: window.location.origin + '/login.html',
+            // Auto-confirm email (no verification required)
+            autoConfirm: true
+          }
+        });
+
+        if (authError) {
+          if (authError.message.includes('already registered')) {
+            showMessage('⚠️ This email is already registered. Try logging in instead.', 'error');
+          } else {
+            showMessage(`❌ Error: ${authError.message}`, 'error');
+          }
+          btn.disabled = false;
+          btn.textContent = 'Create Admin Account';
+          return;
+        }
+
+        if (authData.user && authData.user.identities && authData.user.identities.length === 0) {
+          showMessage('⚠️ User already exists. Please use the login page.', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Create Admin Account';
+          return;
+        }
+
+        // Step 2: Insert into members table
+        const { error: memberError } = await supabase
+          .from('members')
+          .insert({
+            first_name: firstName,
+            last_name: lastName,
+            email: email,
+            phone: phone,
+            status: 'active',
+            joined_at: new Date().toISOString().split('T')[0]
+          });
+
+        if (memberError && !memberError.message.includes('duplicate')) {
+          console.warn('Member insert warning:', memberError);
+        }
+
+        // Step 3: Sign out (they need to verify email if required, or just login)
+        await supabase.auth.signOut();
+
+        // Success!
+        showMessage(`
+          ✅ <strong>Admin account created successfully!</strong><br><br>
+          📧 Email: ${email}<br>
+          🔑 Password: ${password}<br><br>
+          <strong>Next steps:</strong><br>
+          1. <a href="login.html">Go to login page</a><br>
+          2. Select "Admin/Pastor" role<br>
+          3. Login with your credentials
+        `, 'success');
+
+        btn.textContent = '✓ Account Created';
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 3000);
+
+      } catch (err) {
+        showMessage(`❌ Unexpected error: ${err.message}`, 'error');
+        btn.disabled = false;
+        btn.textContent = 'Create Admin Account';
+      }
+    });
+
+    // Check if already logged in
+    window.addEventListener('load', async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        showMessage('ℹ️ You are already logged in. Redirecting...', 'info');
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 2000);
+      }
+    });
+  </script>
+</body>
+</html>

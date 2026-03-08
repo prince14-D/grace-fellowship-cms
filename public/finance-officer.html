@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Grace Fellowship — Finance Officer</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-mid: #1e293b;
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --purple: #8b5cf6;
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+    }
+    body {
+      font-family: 'Lato', sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #e7e5e4 100%);
+      color: var(--navy);
+      min-height: 100vh;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(148,163,184,0.22);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .title i { color: var(--gold); }
+    .content { padding: 24px; max-width: 1200px; margin: 0 auto; }
+    .card-modern {
+      background: rgba(255,255,255,.85);
+      border: 1px solid rgba(148,163,184,0.18);
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+    .stat-card {
+      border-radius: 16px;
+      color: white;
+      padding: 20px;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.18);
+    }
+    .stat-usd { background: linear-gradient(135deg, var(--emerald), #059669); }
+    .stat-lrd { background: linear-gradient(135deg, var(--purple), #7c3aed); }
+    .stat-count { background: linear-gradient(135deg, var(--navy), var(--navy-mid)); }
+    .stat-value { font-size: 1.6rem; font-weight: 800; margin-top: 4px; }
+    .stat-label { text-transform: uppercase; letter-spacing: .08em; font-size: .74rem; opacity: .9; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid #edf2f7; font-size: .88rem; }
+    th { text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; color: #64748b; }
+    .member-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      margin-right: 8px;
+      font-size: .74rem;
+    }
+    .btn-primary-modern {
+      border: none;
+      background: linear-gradient(135deg, var(--navy), var(--purple));
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+    }
+    .btn-gold {
+      border: none;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: var(--navy);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="title"><i class="bi bi-cash-stack"></i> Finance Officer Dashboard</div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-sm btn-outline-secondary" onclick="window.location.href='index.html'">Admin Dashboard</button>
+      <button class="btn btn-sm btn-outline-danger" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 style="margin-bottom:4px">Church Finance Records</h5>
+        <div style="color:#64748b;font-size:.86rem">Manage all money inputs in USD and LRD</div>
+      </div>
+      <button class="btn-gold" data-bs-toggle="modal" data-bs-target="#modal-recordGiving"><i class="bi bi-plus-circle"></i> Add Money Record</button>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-4"><div class="stat-card stat-usd"><div class="stat-label">Total USD</div><div class="stat-value" id="total-usd">$0.00</div></div></div>
+      <div class="col-md-4"><div class="stat-card stat-lrd"><div class="stat-label">Total LRD</div><div class="stat-value" id="total-lrd">LD$0.00</div></div></div>
+      <div class="col-md-4"><div class="stat-card stat-count"><div class="stat-label">Total Records</div><div class="stat-value" id="total-records">0</div></div></div>
+    </div>
+
+    <div class="card-modern p-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 style="margin:0">All Money Records</h6>
+        <button class="btn btn-sm btn-outline-secondary" onclick="fetchGivingRecords()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+      </div>
+      <div class="row g-2 mb-3">
+        <div class="col-md-3">
+          <label class="form-label" style="font-size:.75rem">Currency Filter</label>
+          <select class="form-select form-select-sm" id="filter-currency" onchange="applyFilters()">
+            <option value="ALL">All Currencies</option>
+            <option value="USD">USD</option>
+            <option value="LRD">LRD</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" style="font-size:.75rem">From Date</label>
+          <input class="form-control form-control-sm" type="date" id="filter-from" onchange="applyFilters()"/>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" style="font-size:.75rem">To Date</label>
+          <input class="form-control form-control-sm" type="date" id="filter-to" onchange="applyFilters()"/>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+          <button class="btn btn-sm btn-outline-secondary w-100" onclick="clearFilters()"><i class="bi bi-funnel"></i> Clear Filters</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Currency</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Method</th>
+              <th>Recorded By</th>
+              <th>Note</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="finance-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-recordGiving" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Record Church Money</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <input type="hidden" id="giving-id"/>
+            <div class="col-12"><label class="form-label">Member Name</label><input class="form-control" id="giving-member" placeholder="Search member…"/></div>
+            <div class="col-md-6"><label class="form-label">Type</label>
+              <select class="form-select" id="giving-type"><option>Tithe</option><option>Offering</option><option>Donation</option><option>Special Seed</option></select>
+            </div>
+            <div class="col-md-6"><label class="form-label">Amount</label><input class="form-control" id="giving-amount" type="number" placeholder="0.00"/></div>
+            <div class="col-md-6"><label class="form-label">Currency</label>
+              <select class="form-select" id="giving-currency"><option value="USD">USD ($)</option><option value="LRD">LRD (LD$)</option></select>
+            </div>
+            <div class="col-md-3"><label class="form-label">Audit Date</label><input class="form-control" id="giving-date" type="date" readonly/></div>
+            <div class="col-md-3"><label class="form-label">Audit Time</label><input class="form-control" id="giving-time" type="time" readonly/></div>
+            <div class="col-md-6"><label class="form-label">Payment Method</label>
+              <select class="form-select" id="payment-method"><option>Cash</option><option>Bank Transfer</option><option>POS</option><option>Online</option></select>
+            </div>
+            <div class="col-12"><label class="form-label">Note (optional)</label><input class="form-control" id="giving-note" placeholder="Any additional note…"/></div>
+            <div class="col-12 text-end">
+              <button class="btn btn-secondary me-2" data-bs-dismiss="modal">Cancel</button>
+              <button class="btn-primary-modern" onclick="saveGivingRecord()" id="save-giving-btn"><i class="bi bi-check2"></i> Record</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0"></script>
+  <script>
+    const SUPABASE_URL = 'https://fqfqdbrtqigaaddenhjz.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_JoTPHzVPx_CRhWfjEecdkA_hXY8hVmh';
+    const hasSupabaseLibrary = typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function';
+    const supabase = hasSupabaseLibrary ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+    // Authentication Guard
+    async function checkAuthentication() {
+      const userStr = sessionStorage.getItem('cms_user');
+      if (!userStr) {
+        window.location.href = 'login.html';
+        return false;
+      }
+
+      const currentUser = JSON.parse(userStr);
+      
+      // Only finance_officer, admin, and pastor can access
+      if (!['finance_officer', 'admin', 'pastor'].includes(currentUser.role)) {
+        alert('Access denied. Finance Officer page requires proper authorization.');
+        window.location.href = 'login.html';
+        return false;
+      }
+
+      // Verify with Supabase
+      if (supabase) {
+        try {
+          const { data: { session }, error } = await supabase.auth.getSession();
+          if (error || !session) {
+            sessionStorage.removeItem('cms_user');
+            window.location.href = 'login.html';
+            return false;
+          }
+        } catch (err) {
+          console.error('Auth check failed:', err);
+          sessionStorage.removeItem('cms_user');
+          window.location.href = 'login.html';
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    // Run auth check immediately
+    checkAuthentication();
+
+    const currentUser = JSON.parse(sessionStorage.getItem('cms_user') || '{}');
+    const isAdminOrPastor = ['admin', 'pastor'].includes(currentUser.role);
+
+    let givingRecords = [];
+  let filteredRecords = [];
+
+    function setAuditDateTime() {
+      const now = new Date();
+      const localDate = now.toISOString().slice(0, 10);
+      const localTime = now.toTimeString().slice(0, 5);
+      document.getElementById('giving-date').value = localDate;
+      document.getElementById('giving-time').value = localTime;
+    }
+
+    function canEditRecord(record) {
+      if (isAdminOrPastor) return true;
+      return currentUser.role === 'finance_officer' && currentUser.email && record.recorded_by === currentUser.email;
+    }
+
+    function openEditRecord(recordId) {
+      const record = givingRecords.find(r => r.id === recordId);
+      if (!record) return;
+      if (!canEditRecord(record)) {
+        alert('You can only edit your own records. Admin/Pastor can edit all records.');
+        return;
+      }
+
+      document.getElementById('giving-id').value = record.id;
+      document.getElementById('giving-member').value = record.member_name || '';
+      document.getElementById('giving-type').value = record.type || 'Tithe';
+      document.getElementById('giving-amount').value = record.amount || '';
+      document.getElementById('giving-currency').value = record.currency || 'USD';
+      document.getElementById('giving-date').value = record.giving_date || '';
+      document.getElementById('giving-time').value = (record.giving_time || '').slice(0, 5);
+      document.getElementById('payment-method').value = record.payment_method || 'Cash';
+      document.getElementById('giving-note').value = record.note || '';
+      document.getElementById('save-giving-btn').innerHTML = '<i class="bi bi-check2"></i> Update';
+
+      new bootstrap.Modal(document.getElementById('modal-recordGiving')).show();
+    }
+
+    function resetRecordForm() {
+      document.getElementById('giving-id').value = '';
+      document.getElementById('giving-member').value = '';
+      document.getElementById('giving-amount').value = '';
+      document.getElementById('giving-note').value = '';
+      document.getElementById('giving-currency').value = 'USD';
+      document.getElementById('giving-type').value = 'Tithe';
+      document.getElementById('payment-method').value = 'Cash';
+      document.getElementById('save-giving-btn').innerHTML = '<i class="bi bi-check2"></i> Record';
+      setAuditDateTime();
+    }
+
+    function formatAmountByCurrency(currency, amount) {
+      const value = Number(amount || 0);
+      if (currency === 'LRD') return `LD$${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      return `$${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function renderGivingTable() {
+      const tbody = document.getElementById('finance-tbody');
+      const totalUsdEl = document.getElementById('total-usd');
+      const totalLrdEl = document.getElementById('total-lrd');
+      const totalRecordsEl = document.getElementById('total-records');
+
+      let totalUSD = 0;
+      let totalLRD = 0;
+
+      const rows = filteredRecords.map(record => {
+        const memberName = record.member_name || 'Unknown Member';
+        const initials = memberName.split(' ').map(v => v.charAt(0)).join('').slice(0, 2).toUpperCase() || 'NA';
+        const currency = record.currency || 'USD';
+        const amountValue = Number(record.amount || 0);
+        const amountText = formatAmountByCurrency(currency, amountValue);
+        const dateText = record.giving_date ? new Date(record.giving_date).toLocaleDateString() : 'N/A';
+        const timeText = record.giving_time ? record.giving_time.slice(0, 5) : 'N/A';
+        const actionButton = canEditRecord(record)
+          ? `<button class="btn btn-sm btn-outline-primary" onclick="openEditRecord('${record.id}')"><i class="bi bi-pencil"></i> Edit</button>`
+          : `<span style="font-size:.75rem;color:#94a3b8">Locked</span>`;
+
+        if (currency === 'LRD') totalLRD += amountValue;
+        else totalUSD += amountValue;
+
+        return `<tr><td><span class="member-avatar">${initials}</span>${memberName}</td><td>${record.type || 'Giving'}</td><td style="color:#166534;font-weight:700">${amountText}</td><td>${currency}</td><td>${dateText}</td><td>${timeText}</td><td>${record.payment_method || 'N/A'}</td><td>${record.recorded_by || '-'}</td><td>${record.note || '-'}</td><td>${actionButton}</td></tr>`;
+      });
+
+      tbody.innerHTML = rows.length ? rows.join('') : `<tr><td colspan="10" style="text-align:center;color:#7a8ba0">No finance records yet.</td></tr>`;
+      totalUsdEl.textContent = formatAmountByCurrency('USD', totalUSD);
+      totalLrdEl.textContent = formatAmountByCurrency('LRD', totalLRD);
+      totalRecordsEl.textContent = filteredRecords.length.toString();
+    }
+
+    function applyFilters() {
+      const currencyFilter = document.getElementById('filter-currency').value;
+      const fromDate = document.getElementById('filter-from').value;
+      const toDate = document.getElementById('filter-to').value;
+
+      filteredRecords = givingRecords.filter((record) => {
+        const matchesCurrency = currencyFilter === 'ALL' || record.currency === currencyFilter;
+        const recordDate = record.giving_date || '';
+        const matchesFrom = !fromDate || recordDate >= fromDate;
+        const matchesTo = !toDate || recordDate <= toDate;
+        return matchesCurrency && matchesFrom && matchesTo;
+      });
+
+      renderGivingTable();
+    }
+
+    function clearFilters() {
+      document.getElementById('filter-currency').value = 'ALL';
+      document.getElementById('filter-from').value = '';
+      document.getElementById('filter-to').value = '';
+      applyFilters();
+    }
+
+    async function fetchGivingRecords() {
+      if (!supabase) return;
+      const { data, error } = await supabase
+        .from('giving')
+        .select('id, amount, currency, type, payment_method, note, giving_date, giving_time, recorded_by, recorded_at, members(first_name, last_name)')
+        .order('giving_date', { ascending: false });
+
+      if (error) {
+        alert('Error loading finance records: ' + error.message);
+        return;
+      }
+
+      givingRecords = (data || []).map(item => ({
+        id: item.id,
+        amount: item.amount,
+        currency: item.currency || 'USD',
+        type: item.type,
+        payment_method: item.payment_method,
+        note: item.note,
+        giving_date: item.giving_date,
+        giving_time: item.giving_time,
+        recorded_by: item.recorded_by,
+        recorded_at: item.recorded_at,
+        member_name: item.members ? `${item.members.first_name || ''} ${item.members.last_name || ''}`.trim() : 'General Record'
+      }));
+
+      applyFilters();
+    }
+
+    async function saveGivingRecord() {
+      if (!supabase) return;
+
+      const memberName = document.getElementById('giving-member').value.trim();
+      const givingId = document.getElementById('giving-id').value;
+      const type = document.getElementById('giving-type').value;
+      const amount = Number(document.getElementById('giving-amount').value || 0);
+      const currency = document.getElementById('giving-currency').value;
+      const givingDate = document.getElementById('giving-date').value;
+      const givingTime = document.getElementById('giving-time').value;
+      const paymentMethod = document.getElementById('payment-method').value;
+      const noteValue = document.getElementById('giving-note').value.trim();
+      const note = noteValue || null;
+
+      if (!memberName || !amount || amount <= 0) {
+        alert('Please enter member name and a valid amount.');
+        return;
+      }
+
+      const button = document.getElementById('save-giving-btn');
+      button.disabled = true;
+      button.innerHTML = '<i class="bi bi-hourglass"></i> Saving...';
+
+      try {
+        let memberId = null;
+        const nameParts = memberName.split(' ').filter(Boolean);
+        if (nameParts.length >= 2) {
+          const firstName = nameParts[0];
+          const lastName = nameParts.slice(1).join(' ');
+          const { data: memberData } = await supabase
+            .from('members')
+            .select('id')
+            .ilike('first_name', firstName)
+            .ilike('last_name', lastName)
+            .limit(1)
+            .maybeSingle();
+          memberId = memberData?.id || null;
+        }
+
+        let error = null;
+
+        if (givingId) {
+          const { error: updateError } = await supabase
+            .from('giving')
+            .update({ type, amount, currency, payment_method: paymentMethod, note })
+            .eq('id', givingId);
+          error = updateError;
+        } else {
+          const { error: insertError } = await supabase.from('giving').insert({
+            member_id: memberId,
+            type,
+            amount,
+            currency,
+            payment_method: paymentMethod,
+            note,
+            giving_date: givingDate,
+            giving_time: givingTime,
+            recorded_by: currentUser.email || 'unknown'
+          });
+          error = insertError;
+        }
+
+        if (error) {
+          alert('Unable to save giving record: ' + error.message);
+          return;
+        }
+
+        resetRecordForm();
+
+        const modalInstance = bootstrap.Modal.getInstance(document.getElementById('modal-recordGiving'));
+        if (modalInstance) modalInstance.hide();
+
+        await fetchGivingRecords();
+      } finally {
+        button.disabled = false;
+        if (!document.getElementById('giving-id').value) {
+          button.innerHTML = '<i class="bi bi-check2"></i> Record';
+        }
+      }
+    }
+
+    async function logout() {
+      try {
+        if (supabase) {
+          await supabase.auth.signOut();
+        }
+        sessionStorage.removeItem('cms_user');
+        window.location.href = 'login.html';
+      } catch (err) {
+        console.error('Logout error:', err);
+        sessionStorage.removeItem('cms_user');
+        window.location.href = 'login.html';
+      }
+    }
+
+    window.addEventListener('load', async () => {
+      if (!supabase) {
+        alert('Supabase client not available. Check internet/CDN access.');
+        return;
+      }
+      setAuditDateTime();
+      const recordModal = document.getElementById('modal-recordGiving');
+      recordModal.addEventListener('show.bs.modal', () => {
+        if (!document.getElementById('giving-id').value) {
+          setAuditDateTime();
+        }
+      });
+      recordModal.addEventListener('hidden.bs.modal', () => {
+        resetRecordForm();
+      });
+      await fetchGivingRecords();
+    });
+  </script>
+</body>
+</html>

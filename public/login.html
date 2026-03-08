@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Grace Fellowship — Sign In</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-mid: #1e293b;
+      --navy-light: #334155;
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --ivory: #fafaf9;
+      --purple: #8b5cf6;
+      --blue: #3b82f6;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 50%, var(--purple) 100%);
+      overflow: hidden;
+      position: relative;
+    }
+    
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(245, 158, 11, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
+      animation: backgroundShift 15s ease infinite;
+    }
+    
+    @keyframes backgroundShift {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.8; }
+    }
+
+    /* Left panel */
+    .auth-left {
+      flex: 1;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-left::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 158, 11, 0.1);
+      top: -150px; left: -150px;
+      animation: rotate 30s linear infinite;
+    }
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .auth-left::after {
+      content: '';
+      position: absolute;
+      width: 800px; height: 800px;
+      border-radius: 50%;
+      border: 1px solid rgba(139, 92, 246, 0.08);
+      bottom: -250px; right: -250px;
+      animation: rotate 40s linear infinite reverse;
+    }
+    .cross-large {
+      font-size: 6rem;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(139, 92, 246, 0.3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: absolute;
+      top: 40px; right: 48px;
+      font-family: serif;
+      animation: float 5s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+    .left-brand {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    .left-brand .cross-icon {
+      font-size: 4rem;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+      display: block;
+      animation: float 4s ease-in-out infinite;
+      filter: drop-shadow(0 4px 12px rgba(245, 158, 11, 0.3));
+    }
+    .left-brand h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 2.4rem;
+      color: white;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+    .left-brand h1 span { 
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .left-brand p {
+      color: rgba(255,255,255,0.7);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      max-width: 380px;
+    }
+    .left-features {
+      margin-top: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+      max-width: 380px;
+      position: relative;
+      z-index: 2;
+    }
+    .left-feature {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 16px 20px;
+      transition: var(--transition);
+    }
+    .left-feature:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateX(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+    .left-feature i { 
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 1.4rem; 
+      flex-shrink: 0;
+    }
+    .left-feature span { 
+      color: rgba(255,255,255,0.85); 
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    /* Right panel */
+    .auth-right {
+      width: 520px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(40px);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 56px 52px 100px 52px;
+      position: relative;
+      box-shadow: -32px 0 64px rgba(0,0,0,0.3);
+      z-index: 1;
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+    
+    .auth-right::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    .auth-right::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    
+    .auth-right::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--gold), var(--purple));
+      border-radius: 10px;
+    }
+    
+    .auth-right::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, var(--gold-light), var(--purple-light));
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 0;
+      background: rgba(0, 0, 0, 0.05);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 6px;
+      margin-bottom: 36px;
+    }
+    .auth-tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #64748b;
+      transition: var(--transition);
+      border: none;
+      background: transparent;
+    }
+    .auth-tab:hover {
+      color: var(--navy);
+    }
+    .auth-tab.active {
+      background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+      color: white;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3);
+      transform: scale(1.02);
+    }
+
+    .auth-heading {
+      font-family: 'Cinzel', serif;
+      font-size: 1.8rem;
+      color: var(--navy);
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .auth-sub {
+      color: #64748b;
+      font-size: 0.9rem;
+      margin-bottom: 32px;
+    }
+
+    .form-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    .input-wrap { position: relative; margin-bottom: 20px; }
+    .input-wrap i {
+      position: absolute;
+      left: 16px; top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8; 
+      font-size: 0.95rem;
+      pointer-events: none;
+      transition: var(--transition);
+    }
+    .input-wrap .form-control:focus ~ i {
+      color: var(--gold);
+    }
+    .input-wrap .toggle-pw {
+      left: auto; right: 16px;
+      cursor: pointer;
+      pointer-events: all;
+      color: #94a3b8;
+      transition: var(--transition);
+    }
+    .input-wrap .toggle-pw:hover { color: var(--navy); }
+    .form-control {
+      width: 100%;
+      padding-left: 44px;
+      padding-right: 16px;
+      border-radius: 14px;
+      border: 2px solid rgba(0, 0, 0, 0.08);
+      font-size: 0.9rem;
+      height: 52px;
+      background: white;
+      transition: var(--transition);
+    }
+    .form-control:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.15);
+      outline: none;
+    }
+
+    .role-selector {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .role-btn {
+      flex: 1;
+      padding: 16px 12px;
+      border-radius: 14px;
+      border: 2px solid rgba(0, 0, 0, 0.08);
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      transition: var(--transition);
+    }
+    .role-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+    .role-btn i { 
+      display: block; 
+      font-size: 1.6rem; 
+      margin-bottom: 6px; 
+      color: #94a3b8;
+      transition: var(--transition);
+    }
+    .role-btn span { 
+      font-size: 0.75rem; 
+      font-weight: 700; 
+      text-transform: uppercase; 
+      letter-spacing: 0.08em; 
+      color: #64748b;
+      transition: var(--transition);
+    }
+    .role-btn.selected {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25);
+    }
+    .role-btn.selected i { 
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .role-btn.selected span { color: var(--navy); }
+
+    .btn-signin {
+      width: 100%;
+      background: linear-gradient(135deg, var(--navy), var(--navy-mid), var(--purple));
+      color: white;
+      border: none;
+      border-radius: 14px;
+      height: 54px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 12px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-signin::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+    .btn-signin:hover::before {
+      left: 100%;
+    }
+    .btn-signin:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.4);
+    }
+    .btn-signin:active { transform: translateY(-1px); }
+
+    .divider {
+      display: flex; align-items: center; gap: 14px;
+      margin: 24px 0;
+      color: #cbd5e1; 
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 2px; 
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.05));
+    }
+
+    .forgot-link {
+      text-align: right;
+      margin-bottom: 20px;
+    }
+    .forgot-link a {
+      font-size: 0.8rem;
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 700;
+      transition: var(--transition);
+    }
+    .forgot-link a:hover { 
+      color: #d97706;
+      text-decoration: underline; 
+    }
+
+    .alert-error {
+      background: linear-gradient(135deg, #fef2f2, #fee2e2);
+      border: 2px solid #fca5a5;
+      color: #b91c1c;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+      display: none;
+      font-weight: 600;
+    }
+    .alert-success {
+      background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+      border: 2px solid #86efac;
+      color: #15803d;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+      display: none;
+      font-weight: 600;
+    }
+
+
+
+    /* Loading spinner */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; animation: fadeIn .3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    @media (max-width: 768px) {
+      .auth-left { display: none; }
+      .auth-right { width: 100%; padding: 36px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="auth-left">
+  <span class="cross-large">✟</span>
+  <div class="left-brand">
+    <span class="cross-icon">✟</span>
+    <h1>Grace <span>Fellowship</span></h1>
+    <p>Your all-in-one Church Management System. Serving the congregation with love and technology.</p>
+  </div>
+  <div class="left-features">
+    <div class="left-feature">
+      <i class="bi bi-people-fill"></i>
+      <span>Manage members, groups & ministries</span>
+    </div>
+    <div class="left-feature">
+      <i class="bi bi-heart-fill"></i>
+      <span>Track tithes, offerings & donations</span>
+    </div>
+    <div class="left-feature">
+      <i class="bi bi-calendar3"></i>
+      <span>Schedule events & take attendance</span>
+    </div>
+    <div class="left-feature">
+      <i class="bi bi-person-badge-fill"></i>
+      <span>Member portal with personal dashboard</span>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="auth-right">
+
+  <!-- Tab switcher -->
+  <div class="auth-tabs">
+    <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+    <button class="auth-tab" onclick="switchTab('register')">Register</button>
+  </div>
+
+  <!-- LOGIN PANEL -->
+  <div class="auth-panel active" id="panel-login">
+    <div class="auth-heading">Welcome Back 🙏</div>
+    <p class="auth-sub">Sign in to your church portal</p>
+
+    <!-- Role selector -->
+    <div class="role-selector">
+      <div class="role-btn selected" onclick="selectRole('admin', this)" id="role-admin">
+        <i class="bi bi-shield-fill-check"></i>
+        <span>Admin / Pastor</span>
+      </div>
+      <div class="role-btn" onclick="selectRole('member', this)" id="role-member">
+        <i class="bi bi-person-fill"></i>
+        <span>Member</span>
+      </div>
+      <div class="role-btn" onclick="selectRole('finance_officer', this)" id="role-finance">
+        <i class="bi bi-cash-stack"></i>
+        <span>Finance Officer</span>
+      </div>
+    </div>
+
+    <div id="login-error" class="alert-error"><i class="bi bi-exclamation-circle me-2"></i><span id="login-error-msg"></span></div>
+
+    <div class="mb-3">
+      <label class="form-label">Email Address</label>
+      <div class="input-wrap">
+        <i class="bi bi-envelope"></i>
+        <input type="email" class="form-control" id="login-email" placeholder="your@email.com"/>
+      </div>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Password</label>
+      <div class="input-wrap">
+        <i class="bi bi-lock"></i>
+        <input type="password" class="form-control" id="login-password" placeholder="••••••••"/>
+        <i class="bi bi-eye toggle-pw" onclick="togglePw('login-password', this)"></i>
+      </div>
+    </div>
+
+    <div class="forgot-link"><a href="#">Forgot password?</a></div>
+
+    <button class="btn-signin" onclick="handleLogin()">
+      <span id="login-label">Sign In</span>
+      <div class="spinner" id="login-spinner"></div>
+    </button>
+  </div>
+
+  <!-- REGISTER PANEL -->
+  <div class="auth-panel" id="panel-register">
+    <div class="auth-heading">Join the Family ✟</div>
+    <p class="auth-sub">Create your member account</p>
+
+    <div id="register-error" class="alert-error"><i class="bi bi-exclamation-circle me-2"></i><span id="register-error-msg"></span></div>
+    <div id="register-success" class="alert-success"><i class="bi bi-check-circle me-2"></i>Account created! An admin will verify your membership shortly.</div>
+
+    <div class="row g-2 mb-3">
+      <div class="col-6">
+        <label class="form-label">First Name</label>
+        <div class="input-wrap">
+          <i class="bi bi-person"></i>
+          <input type="text" class="form-control" id="reg-firstname" placeholder="Adaeze"/>
+        </div>
+      </div>
+      <div class="col-6">
+        <label class="form-label">Last Name</label>
+        <div class="input-wrap">
+          <i class="bi bi-person"></i>
+          <input type="text" class="form-control" id="reg-lastname" placeholder="Okonkwo"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Email Address</label>
+      <div class="input-wrap">
+        <i class="bi bi-envelope"></i>
+        <input type="email" class="form-control" id="reg-email" placeholder="your@email.com"/>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Phone Number</label>
+      <div class="input-wrap">
+        <i class="bi bi-phone"></i>
+        <input type="tel" class="form-control" id="reg-phone" placeholder="+234 800 000 0000"/>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Password</label>
+      <div class="input-wrap">
+        <i class="bi bi-lock"></i>
+        <input type="password" class="form-control" id="reg-password" placeholder="Min. 8 characters"/>
+        <i class="bi bi-eye toggle-pw" onclick="togglePw('reg-password', this)"></i>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Confirm Password</label>
+      <div class="input-wrap">
+        <i class="bi bi-lock-fill"></i>
+        <input type="password" class="form-control" id="reg-confirm" placeholder="Repeat password"/>
+        <i class="bi bi-eye toggle-pw" onclick="togglePw('reg-confirm', this)"></i>
+      </div>
+    </div>
+
+    <button class="btn-signin" onclick="handleRegister()">
+      <span id="reg-label">Create Account</span>
+      <div class="spinner" id="reg-spinner"></div>
+    </button>
+  </div>
+
+</div><!-- /auth-right -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0"></script>
+<script>
+  const SUPABASE_URL = 'https://fqfqdbrtqigaaddenhjz.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_JoTPHzVPx_CRhWfjEecdkA_hXY8hVmh';
+  const hasSupabaseLibrary = typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function';
+  const supabase = hasSupabaseLibrary ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+  let selectedRole = 'admin';
+
+  function switchTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)));
+    document.getElementById('panel-login').classList.toggle('active', tab==='login');
+    document.getElementById('panel-register').classList.toggle('active', tab==='register');
+  }
+
+  function selectRole(role, el) {
+    selectedRole = role;
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function togglePw(fieldId, icon) {
+    const f = document.getElementById(fieldId);
+    const isText = f.type === 'text';
+    f.type = isText ? 'password' : 'text';
+    icon.className = `bi bi-eye${isText ? '' : '-slash'} toggle-pw`;
+  }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    document.getElementById(id + '-msg').textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 4000);
+  }
+
+  function setLoading(labelId, spinnerId, loading) {
+    document.getElementById(labelId).style.display = loading ? 'none' : 'inline';
+    document.getElementById(spinnerId).style.display = loading ? 'inline-block' : 'none';
+  }
+
+  async function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    if (!email || !password) return showError('login-error', 'Please enter your email and password.');
+    if (!supabase) return showError('login-error', 'Supabase client not available. Refresh and try again.');
+
+    setLoading('login-label', 'login-spinner', true);
+
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      setLoading('login-label', 'login-spinner', false);
+      showError('login-error', error.message);
+      return;
+    }
+
+    const role = data?.user?.user_metadata?.role || 'member';
+    const fullName = `${data?.user?.user_metadata?.first_name || ''} ${data?.user?.user_metadata?.last_name || ''}`.trim() || email;
+
+    if (selectedRole !== role && !(selectedRole === 'admin' && role === 'pastor')) {
+      await supabase.auth.signOut();
+      setLoading('login-label', 'login-spinner', false);
+      showError('login-error', `This account is not a ${selectedRole.replace('_', ' ')} account.`);
+      return;
+    }
+
+    if (role === 'member') {
+      const { data: memberProfile, error: memberError } = await supabase
+        .from('members')
+        .select('status')
+        .eq('email', email)
+        .maybeSingle();
+
+      if (memberError) {
+        await supabase.auth.signOut();
+        setLoading('login-label', 'login-spinner', false);
+        showError('login-error', memberError.message);
+        return;
+      }
+
+      if (!memberProfile || memberProfile.status !== 'active') {
+        await supabase.auth.signOut();
+        setLoading('login-label', 'login-spinner', false);
+        showError('login-error', 'Your account is pending admin approval. Please wait for approval.');
+        return;
+      }
+    }
+
+    sessionStorage.setItem('cms_user', JSON.stringify({ email, role, name: fullName }));
+    if (role === 'finance_officer') {
+      window.location.href = 'finance-officer.html';
+      return;
+    }
+
+    window.location.href = role === 'member' ? 'member-portal.html' : 'index.html';
+  }
+
+  async function handleRegister() {
+    const firstName = document.getElementById('reg-firstname').value.trim();
+    const lastName = document.getElementById('reg-lastname').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const phone = document.getElementById('reg-phone').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const confirm = document.getElementById('reg-confirm').value;
+
+    if (!firstName || !lastName || !email || !password) return showError('register-error', 'Please fill all required fields.');
+    if (password.length < 8) return showError('register-error', 'Password must be at least 8 characters.');
+    if (password !== confirm) return showError('register-error', 'Passwords do not match.');
+    if (!supabase) return showError('register-error', 'Supabase client not available. Refresh and try again.');
+
+    setLoading('reg-label', 'reg-spinner', true);
+
+    const { error } = await supabase.auth.signUp({
+      email, password,
+      options: { 
+        data: { first_name: firstName, last_name: lastName, phone, role: 'member' },
+        emailRedirectTo: window.location.origin + '/login.html'
+      }
+    });
+    if (error) {
+      setLoading('reg-label', 'reg-spinner', false);
+      showError('register-error', error.message);
+      return;
+    }
+
+    const { error: memberInsertError } = await supabase.from('members').insert({
+      first_name: firstName,
+      last_name: lastName,
+      email,
+      phone,
+      status: 'new',
+      joined_at: new Date().toISOString().split('T')[0]
+    });
+
+    if (memberInsertError && !memberInsertError.message.toLowerCase().includes('duplicate')) {
+      setLoading('reg-label', 'reg-spinner', false);
+      showError('register-error', memberInsertError.message);
+      return;
+    }
+
+    await supabase.auth.signOut();
+
+    setLoading('reg-label', 'reg-spinner', false);
+    document.getElementById('register-success').style.display = 'block';
+  }
+
+  // Auto-check session on page load
+  window.addEventListener('load', () => {
+    const user = sessionStorage.getItem('cms_user');
+    // If already logged in and lands on login page, do nothing (allow logout scenario)
+  });
+
+  // Enter key support
+  document.addEventListener('keypress', e => {
+    if (e.key === 'Enter') {
+      const activePanel = document.querySelector('.auth-panel.active').id;
+      if (activePanel === 'panel-login') handleLogin();
+      else handleRegister();
+    }
+  });
+</script>
+</body>
+</html>

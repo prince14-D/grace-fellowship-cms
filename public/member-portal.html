@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Church Portal — Grace Fellowship</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0f172a; --navy-mid: #1e293b; --navy-light: #334155;
+      --gold: #f59e0b; --gold-light: #fbbf24; --gold-dark: #d97706;
+      --purple: #8b5cf6; --blue: #3b82f6; --emerald: #10b981;
+      --ivory: #fafaf9; --card-radius: 20px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: 'Lato', sans-serif; 
+      background: linear-gradient(135deg, #f8fafc 0%, #e7e5e4 100%);
+      color: var(--navy);
+      position: relative;
+    }
+    
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 0 32px;
+      height: 70px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      transition: var(--transition);
+    }
+    .topbar:hover {
+      box-shadow: 0 6px 32px rgba(0, 0, 0, 0.12);
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 14px; }
+    .topbar-brand .cross { 
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 1.6rem;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .topbar-brand span { 
+      font-family: 'Cinzel', serif; 
+      color: var(--navy);
+      font-size: 1.1rem; 
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+    .notif-btn {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 2px solid rgba(0, 0, 0, 0.08);
+      background: white;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--navy); 
+      cursor: pointer; 
+      position: relative;
+      transition: var(--transition);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    .notif-btn:hover { 
+      background: var(--navy);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+    .notif-dot { 
+      position: absolute; top: 8px; right: 8px; 
+      width: 8px; height: 8px; 
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      border-radius: 50%; 
+      border: 2px solid white;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+    .logout-btn {
+      font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--navy);
+      background: white; border: 2px solid rgba(0, 0, 0, 0.08);
+      border-radius: 12px; padding: 8px 18px; cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    .logout-btn:hover { 
+      border-color: var(--gold); 
+      color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+    }
+
+    /* HERO BANNER */
+    .hero-banner {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 50%, var(--purple) 100%);
+      padding: 44px 32px 90px;
+      position: relative; overflow: hidden;
+    }
+    .hero-banner::before {
+      content: '✟';
+      position: absolute; right: 40px; top: 10px;
+      font-size: 11rem; 
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(139, 92, 246, 0.1));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-family: serif;
+      animation: float 5s ease-in-out infinite;
+    }
+    .hero-banner::after {
+      content: '';
+      position: absolute; bottom: -50px; left: 0; right: 0;
+      height: 90px; 
+      background: linear-gradient(135deg, #f8fafc 0%, #e7e5e4 100%);
+      border-radius: 50% 50% 0 0 / 40px 40px 0 0;
+    }
+    .member-hero { display: flex; align-items: center; gap: 24px; position: relative; z-index: 2; }
+    .member-avatar-lg {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cinzel', serif; font-size: 1.7rem; color: white; font-weight: 800;
+      border: 4px solid rgba(255, 255, 255, 0.2); 
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      transition: var(--transition);
+    }
+    .member-avatar-lg:hover {
+      transform: scale(1.05);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+    .member-hero-info h2 { 
+      font-family: 'Cinzel', serif; 
+      color: white; 
+      font-size: 1.7rem; 
+      font-weight: 800;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .member-hero-info p { 
+      color: rgba(255,255,255,0.7); 
+      font-size: 0.875rem; 
+      margin-top: 4px;
+    }
+    .member-hero-badges { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .hero-badge {
+      background: rgba(255, 255, 255, 0.15); 
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white; 
+      font-size: 0.7rem; 
+      font-weight: 700;
+      padding: 5px 12px; 
+      border-radius: 20px; 
+      letter-spacing: 0.08em; 
+      text-transform: uppercase;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      transition: var(--transition);
+    }
+    .hero-badge:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    /* CONTENT */
+    .content { padding: 0 32px 40px; margin-top: -50px; position: relative; z-index: 3; }
+
+    /* STAT CARDS */
+    .stat-card {
+      background: rgba(255, 255, 255, 0.9); 
+      backdrop-filter: blur(20px);
+      border-radius: var(--card-radius);
+      padding: 26px 24px; 
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      transition: var(--transition); 
+      height: 100%;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+    }
+    .stat-card:hover { 
+      transform: translateY(-6px); 
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+    .stat-icon { 
+      width: 50px; height: 50px; 
+      border-radius: 14px; 
+      display: flex; align-items: center; justify-content: center; 
+      font-size: 1.3rem; 
+      margin-bottom: 14px;
+      transition: var(--transition);
+    }
+    .stat-card:hover .stat-icon {
+      transform: scale(1.1) rotate(5deg);
+    }
+    .stat-value { 
+      font-family: 'Cinzel', serif; 
+      font-size: 1.9rem; 
+      font-weight: 800; 
+      color: var(--navy);
+    }
+    .stat-label { 
+      font-size: 0.75rem; 
+      color: #64748b; 
+      text-transform: uppercase; 
+      letter-spacing: 0.08em; 
+      margin-top: 4px;
+      font-weight: 600;
+    }
+    .stat-sub { 
+      font-size: 0.775rem; 
+      color: #94a3b8; 
+      margin-top: 10px;
+    }
+
+    /* SECTION */
+    .section-title {
+      font-family: 'Cinzel', serif; 
+      font-size: 1.05rem;
+      color: var(--navy); 
+      font-weight: 700; 
+      margin-bottom: 18px;
+      display: flex; 
+      align-items: center; 
+      gap: 12px;
+      position: relative;
+    }
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 24px;
+      background: linear-gradient(180deg, var(--gold), var(--purple));
+      border-radius: 2px;
+    }
+    .section-title::after { 
+      content: ''; 
+      flex: 1; 
+      height: 2px; 
+      background: linear-gradient(to right, rgba(245, 158, 11, 0.2), transparent);
+    }
+
+    /* CARD BASE */
+    .cms-card { 
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px);
+      border-radius: var(--card-radius); 
+      border: 1px solid rgba(255, 255, 255, 0.8); 
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+      transition: var(--transition);
+    }
+    .cms-card:hover {
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    /* GIVING TABLE */
+    .mini-table { width: 100%; border-collapse: collapse; }
+    .mini-table thead th {
+      background: linear-gradient(135deg, var(--navy), var(--navy-mid)); 
+      color: var(--gold-light);
+      font-family: 'Cinzel', serif; 
+      font-size: 0.7rem; 
+      letter-spacing: 0.12em;
+      padding: 14px 16px; 
+      text-align: left; 
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .mini-table tbody tr { 
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05); 
+      transition: var(--transition);
+    }
+    .mini-table tbody tr:last-child { border-bottom: none; }
+    .mini-table tbody tr:hover { 
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.05), transparent);
+      transform: scale(1.01);
+    }
+    .mini-table td { padding: 13px 16px; font-size: 0.85rem; color: #475569; }
+
+    /* EVENTS */
+    .event-item {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px 20px; 
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      transition: var(--transition);
+    }
+    .event-item:last-child { border-bottom: none; }
+    .event-item:hover { 
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.05), transparent);
+      transform: translateX(4px);
+    }
+    .event-dot { 
+      width: 12px; 
+      height: 12px; 
+      border-radius: 50%; 
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+    .event-item h6 { 
+      font-size: 0.875rem; 
+      font-weight: 700; 
+      color: var(--navy); 
+      margin: 0 0 4px;
+    }
+    .event-item p { 
+      font-size: 0.775rem; 
+      color: #64748b; 
+      margin: 0;
+    }
+    .event-item .event-date { 
+      font-family: 'Cinzel', serif; 
+      font-size: 0.75rem; 
+      color: var(--gold); 
+      font-weight: 700; 
+      margin-left: auto; 
+      white-space: nowrap;
+    }
+
+    /* PRAYER */
+    .prayer-item {
+      padding: 16px 20px; 
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      transition: var(--transition);
+    }
+    .prayer-item:last-child { border-bottom: none; }
+    .prayer-item:hover {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.05), transparent);
+    }
+    .prayer-item h6 { 
+      font-size: 0.85rem; 
+      font-weight: 700; 
+      color: var(--navy); 
+      margin-bottom: 4px;
+    }
+    .prayer-item p { 
+      font-size: 0.8rem; 
+      color: #64748b; 
+      margin: 0;
+    }
+    .prayer-badge { 
+      font-size: 0.68rem; 
+      font-weight: 700; 
+      padding: 4px 10px; 
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .p-health { 
+      background: linear-gradient(135deg, #ffe4e6, #fecdd3); 
+      color: #be123c;
+      box-shadow: 0 2px 8px rgba(244, 63, 94, 0.2);
+    }
+    .p-family { 
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0); 
+      color: #065f46;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+    }
+    .p-finance { 
+      background: linear-gradient(135deg, #fef3c7, #fde68a); 
+      color: #b45309;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+    }
+    .p-salvation { 
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe); 
+      color: #1e40af;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+    }
+    .p-other { 
+      background: linear-gradient(135deg, #f1f5f9, #e2e8f0); 
+      color: #64748b;
+    }
+
+    /* PROFILE FORM */
+    .form-label { 
+      font-size: 0.75rem; 
+      font-weight: 700; 
+      color: var(--navy); 
+      text-transform: uppercase; 
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    .form-control, .form-select { 
+      border-radius: 12px; 
+      border: 2px solid rgba(0, 0, 0, 0.08); 
+      font-size: 0.875rem; 
+      padding: 12px 16px; 
+      transition: var(--transition);
+    }
+    .form-control:focus, .form-select:focus { 
+      border-color: var(--gold); 
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.15);
+      outline: none;
+    }
+    .btn-gold { 
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark)); 
+      color: white; 
+      border: none; 
+      border-radius: 12px; 
+      padding: 12px 24px; 
+      font-size: 0.875rem; 
+      font-weight: 700; 
+      cursor: pointer; 
+      transition: var(--transition); 
+      display: inline-flex; 
+      align-items: center; 
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .btn-gold:hover { 
+      transform: translateY(-2px); 
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    }
+    .btn-outline { 
+      background: white; 
+      color: var(--navy); 
+      border: 2px solid rgba(0, 0, 0, 0.08); 
+      border-radius: 12px; 
+      padding: 11px 22px; 
+      font-size: 0.875rem; 
+      font-weight: 700; 
+      cursor: pointer; 
+      transition: var(--transition);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .btn-outline:hover { 
+      border-color: var(--gold); 
+      color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+    }
+
+    /* NAV TABS */
+    .portal-tabs { 
+      display: flex; 
+      gap: 6px; 
+      background: rgba(0, 0, 0, 0.05);
+      backdrop-filter: blur(10px);
+      border-radius: 16px; 
+      padding: 6px; 
+      margin-bottom: 28px; 
+      overflow-x: auto;
+    }
+    .portal-tab { 
+      flex-shrink: 0; 
+      padding: 12px 20px; 
+      border-radius: 12px; 
+      font-size: 0.8rem; 
+      font-weight: 700; 
+      cursor: pointer; 
+      letter-spacing: 0.05em; 
+      text-transform: uppercase; 
+      color: #64748b; 
+      transition: var(--transition); 
+      border: none; 
+      background: transparent; 
+      white-space: nowrap;
+    }
+    .portal-tab:hover {
+      color: var(--navy);
+    }
+    .portal-tab.active { 
+      background: linear-gradient(135deg, var(--navy), var(--navy-mid)); 
+      color: white; 
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3);
+      transform: scale(1.02);
+    }
+    .tab-panel { display: none; animation: fadeIn .4s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    /* Attendance progress */
+    .attend-bar { 
+      height: 10px; 
+      background: rgba(0, 0, 0, 0.05); 
+      border-radius: 10px; 
+      overflow: hidden; 
+      margin-top: 8px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    .attend-fill { 
+      height: 100%; 
+      border-radius: 10px; 
+      background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--purple-light));
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+    }
+
+    /* Prayer modal */
+    .modal-content { 
+      border: none; 
+      border-radius: 24px; 
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    .modal-header { 
+      background: linear-gradient(135deg, var(--navy), var(--navy-mid)); 
+      color: white; 
+      border: none; 
+      padding: 22px 26px;
+    }
+    .modal-title { 
+      font-family: 'Cinzel', serif; 
+      font-size: 1.1rem; 
+      color: white;
+      font-weight: 700;
+    }
+    .modal-header .btn-close { filter: invert(1) opacity(.8); }
+
+    @media (max-width: 576px) {
+      .hero-banner { padding: 28px 18px 80px; }
+      .content { padding: 0 16px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <span class="cross">✟</span>
+    <span>Grace Fellowship</span>
+  </div>
+  <div class="topbar-right">
+    <div class="notif-btn"><i class="bi bi-bell"></i><span class="notif-dot"></span></div>
+    <button class="logout-btn" onclick="logout()"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+  </div>
+</div>
+
+<!-- HERO BANNER -->
+<div class="hero-banner">
+  <div class="member-hero">
+    <div class="member-avatar-lg" id="hero-initials">AO</div>
+    <div class="member-hero-info">
+      <h2 id="hero-name">Adaeze Okonkwo</h2>
+      <p id="hero-email">member@grace.church · Member since Feb 2024</p>
+      <div class="member-hero-badges">
+        <span class="hero-badge"><i class="bi bi-people-fill me-1"></i>Choir</span>
+        <span class="hero-badge"><i class="bi bi-patch-check-fill me-1"></i>Active</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- STAT CARDS -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f7efd8;color:#b8820e"><i class="bi bi-heart-fill"></i></div>
+        <div class="stat-value">₦280K</div>
+        <div class="stat-label">Total Given</div>
+        <div class="stat-sub">This year</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#e8edf5;color:var(--navy)"><i class="bi bi-check2-square"></i></div>
+        <div class="stat-value">18</div>
+        <div class="stat-label">Services Attended</div>
+        <div class="stat-sub">Last 3 months</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#e4f5ee;color:#1a8a57"><i class="bi bi-bookmark-heart-fill"></i></div>
+        <div class="stat-value">3</div>
+        <div class="stat-label">Prayer Requests</div>
+        <div class="stat-sub">Submitted</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fdeaea;color:#c94040"><i class="bi bi-calendar-event-fill"></i></div>
+        <div class="stat-value" id="stat-upcoming-events">0</div>
+        <div class="stat-label">Upcoming Events</div>
+        <div class="stat-sub">This month</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PORTAL TABS -->
+  <div class="portal-tabs">
+    <button class="portal-tab active" onclick="switchTab('overview', this)">Overview</button>
+    <button class="portal-tab" onclick="switchTab('giving', this)">My Giving</button>
+    <button class="portal-tab" onclick="switchTab('attendance', this)">Attendance</button>
+    <button class="portal-tab" onclick="switchTab('prayer', this)">Prayer Requests</button>
+    <button class="portal-tab" onclick="switchTab('profile', this)">My Profile</button>
+  </div>
+
+  <!-- OVERVIEW TAB -->
+  <div class="tab-panel active" id="tab-overview">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="section-title">Upcoming Events</div>
+        <div class="cms-card" id="live-events-list">
+          <div style="padding:20px;color:#7a8ba0;font-size:.8rem">Loading events...</div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="section-title">Recent Announcements</div>
+        <div class="cms-card" id="live-announcements-list">
+          <div style="padding:20px;color:#7a8ba0;font-size:.8rem">Loading announcements...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIVING TAB -->
+  <div class="tab-panel" id="tab-giving">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="stat-card" style="background:linear-gradient(135deg,var(--navy),var(--navy-light));border:none">
+          <div style="font-size:.72rem;color:#8a9bb5;text-transform:uppercase;letter-spacing:.08em">Year to Date</div>
+          <div style="font-family:'Cinzel',serif;font-size:2rem;color:var(--gold-light);margin:8px 0" id="giving-ytd-total">$0.00</div>
+          <div style="font-size:.74rem;color:#8a9bb5" id="giving-ytd-count">0 transactions · 2026</div>
+          <div style="margin-top:14px;display:flex;gap:10px">
+            <div style="flex:1;background:rgba(255,255,255,.06);border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:.65rem;color:#8a9bb5;text-transform:uppercase">Tithes</div>
+              <div style="font-family:'Cinzel',serif;font-size:.95rem;color:var(--gold-light);margin-top:3px" id="giving-ytd-tithe">$0.00</div>
+            </div>
+            <div style="flex:1;background:rgba(255,255,255,.06);border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:.65rem;color:#8a9bb5;text-transform:uppercase">Offering</div>
+              <div style="font-family:'Cinzel',serif;font-size:.95rem;color:var(--gold-light);margin-top:3px" id="giving-ytd-offering">$0.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="cms-card">
+          <table class="mini-table">
+            <thead><tr><th>Type</th><th>Amount</th><th>Date</th><th>Method</th></tr></thead>
+            <tbody id="member-giving-tbody">
+              <tr><td colspan="4" style="text-align:center;color:#7a8ba0">Loading giving records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ATTENDANCE TAB -->
+  <div class="tab-panel" id="tab-attendance">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#e8edf5;color:var(--navy)"><i class="bi bi-percent"></i></div>
+          <div class="stat-value" id="attendance-rate">0%</div>
+          <div class="stat-label">Attendance Rate</div>
+          <div class="attend-bar"><div class="attend-fill" id="attendance-fill" style="width:0%"></div></div>
+          <div class="stat-sub" style="margin-top:8px" id="attendance-summary">0 of 0 services attended</div>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="cms-card">
+          <table class="mini-table">
+            <thead><tr><th>Service / Event</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="attendance-tbody">
+              <tr><td colspan="3" style="text-align:center;color:#7a8ba0">Loading attendance records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRAYER TAB -->
+  <div class="tab-panel" id="tab-prayer">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div></div>
+      <button class="btn-gold" data-bs-toggle="modal" data-bs-target="#modal-prayer"><i class="bi bi-plus-circle"></i> New Prayer Request</button>
+    </div>
+    <div class="cms-card" id="prayer-requests-list">
+      <div style="padding:20px;color:#7a8ba0;font-size:.8rem">Loading prayer requests...</div>
+    </div>
+  </div>
+
+  <!-- PROFILE TAB -->
+  <div class="tab-panel" id="tab-profile">
+    <div class="cms-card" style="padding:24px">
+      <div id="profile-alert" style="display:none;background:#e4f5ee;border:1px solid #b2dfc9;color:#1a6b45;border-radius:10px;padding:12px 16px;font-size:.82rem;margin-bottom:16px">
+        <i class="bi bi-check-circle me-2"></i>Profile updated successfully!
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">First Name</label>
+          <input class="form-control" id="p-firstname" value="Adaeze"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Last Name</label>
+          <input class="form-control" id="p-lastname" value="Okonkwo"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Phone Number</label>
+          <input class="form-control" id="p-phone" value="+234 802 111 2222"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email Address</label>
+          <input class="form-control" id="p-email" value="member@grace.church" type="email"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Date of Birth</label>
+          <input class="form-control" id="p-dob" type="date" value=""/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Department</label>
+          <select class="form-select" id="p-department">
+            <option selected>Choir</option>
+            <option>Ushers</option><option>Youth</option>
+            <option>Prayer Team</option><option>Media</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Home Address</label>
+          <textarea class="form-control" id="p-address" rows="2"></textarea>
+        </div>
+        <div class="col-12"><hr style="border-color:#ede8de;margin:4px 0"/></div>
+        <div class="col-12">
+          <div class="section-title" style="margin-bottom:12px">Change Password</div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Current Password</label>
+          <input class="form-control" id="p-current-password" type="password" placeholder="••••••••"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">New Password</label>
+          <input class="form-control" id="p-new-password" type="password" placeholder="••••••••"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Confirm New Password</label>
+          <input class="form-control" id="p-confirm-password" type="password" placeholder="••••••••"/>
+        </div>
+        <div class="col-12 d-flex gap-2 justify-content-end">
+          <button class="btn-outline">Cancel</button>
+          <button class="btn-gold" id="save-profile-btn" onclick="saveProfile()"><i class="bi bi-check2"></i> Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- PRAYER MODAL -->
+<div class="modal fade" id="modal-prayer" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">✟ Submit Prayer Request</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Prayer Request</label>
+            <textarea class="form-control" id="prayer-request-text" rows="5" placeholder="Share your prayer request…"></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Category</label>
+            <select class="form-select" id="prayer-category"><option>Health</option><option>Family</option><option>Finance</option><option>Salvation</option><option>Other</option></select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Visibility</label>
+            <select class="form-select" id="prayer-visibility"><option>Prayer Team Only</option><option>All Members</option><option>Anonymous</option></select>
+          </div>
+          <div class="col-12 text-end">
+            <button class="btn btn-secondary me-2" data-bs-dismiss="modal">Cancel</button>
+            <button class="btn-gold" id="submit-prayer-btn" onclick="savePrayerRequest()"><i class="bi bi-bookmark-heart"></i> Submit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0"></script>
+<script>
+  const SUPABASE_URL = 'https://fqfqdbrtqigaaddenhjz.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_JoTPHzVPx_CRhWfjEecdkA_hXY8hVmh';
+  const hasSupabaseLibrary = typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function';
+  const supabase = hasSupabaseLibrary ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+  let currentUser = null;
+  let currentMemberId = null;
+
+  // Authentication Guard
+  async function checkAuthentication() {
+    const userStr = sessionStorage.getItem('cms_user');
+    if (!userStr) {
+      window.location.href = 'login.html';
+      return false;
+    }
+
+    const currentUser = JSON.parse(userStr);
+    
+    // Member portal is for members only (not finance_officer)
+    if (!['member', 'admin', 'pastor'].includes(currentUser.role)) {
+      alert('Access denied. This portal is for church members.');
+      window.location.href = 'login.html';
+      return false;
+    }
+
+    // Verify with Supabase
+    if (supabase) {
+      try {
+        const { data: { session }, error } = await supabase.auth.getSession();
+        if (error || !session) {
+          sessionStorage.removeItem('cms_user');
+          window.location.href = 'login.html';
+          return false;
+        }
+      } catch (err) {
+        console.error('Auth check failed:', err);
+        sessionStorage.removeItem('cms_user');
+        window.location.href = 'login.html';
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  function formatAmountByCurrency(currency, amount) {
+    const value = Number(amount || 0);
+    if (currency === 'USD') return `$${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    if (currency === 'LRD') return `LD$${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `$${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  function setHeroUser(user, joinedAtText = 'Member') {
+    const names = (user.name || user.email || '').split(' ').filter(Boolean);
+    const initials = names.length ? names.map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'GF';
+    document.getElementById('hero-initials').textContent = initials;
+    document.getElementById('hero-name').textContent = user.name || user.email;
+    document.getElementById('hero-email').textContent = `${user.email} · ${joinedAtText}`;
+  }
+
+  async function fetchMemberProfile() {
+    if (!currentUser?.email || !supabase) return;
+    const { data, error } = await supabase
+      .from('members')
+      .select('id, first_name, last_name, phone, email, department, date_of_birth, address, joined_at')
+      .eq('email', currentUser.email)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Error loading member profile:', error);
+      return;
+    }
+
+    if (!data) return;
+
+    currentMemberId = data.id;
+    document.getElementById('p-firstname').value = data.first_name || '';
+    document.getElementById('p-lastname').value = data.last_name || '';
+    document.getElementById('p-phone').value = data.phone || '';
+    document.getElementById('p-email').value = data.email || currentUser.email || '';
+    document.getElementById('p-dob').value = data.date_of_birth || '';
+    document.getElementById('p-address').value = data.address || '';
+
+    const departmentEl = document.getElementById('p-department');
+    if (departmentEl) {
+      const currentOptions = Array.from(departmentEl.options).map(option => option.value || option.textContent);
+      const departmentValue = data.department || '';
+      if (departmentValue && !currentOptions.includes(departmentValue)) {
+        const customOption = document.createElement('option');
+        customOption.value = departmentValue;
+        customOption.textContent = departmentValue;
+        departmentEl.appendChild(customOption);
+      }
+      departmentEl.value = departmentValue || 'Choir';
+    }
+
+    const joinedText = data.joined_at
+      ? `Member since ${new Date(data.joined_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}`
+      : 'Member';
+    setHeroUser({ ...currentUser, name: `${data.first_name || ''} ${data.last_name || ''}`.trim() || currentUser.name }, joinedText);
+  }
+
+  async function fetchLiveEvents() {
+    if (!supabase) return;
+    const today = new Date().toISOString().split('T')[0];
+    const { data, error } = await supabase
+      .from('events')
+      .select('title, event_date, event_time')
+      .gte('event_date', today)
+      .order('event_date', { ascending: true })
+      .limit(5);
+
+    const container = document.getElementById('live-events-list');
+    const statEl = document.getElementById('stat-upcoming-events');
+
+    if (error) {
+      console.error('Error loading events:', error);
+      container.innerHTML = '<div style="padding:20px;color:#b94a4a;font-size:.8rem">Unable to load events.</div>';
+      return;
+    }
+
+    const events = data || [];
+    statEl.textContent = events.length.toString();
+
+    if (!events.length) {
+      container.innerHTML = '<div style="padding:20px;color:#7a8ba0;font-size:.8rem">No upcoming events.</div>';
+      return;
+    }
+
+    container.innerHTML = events.map((event, index) => {
+      const eventDate = new Date(event.event_date);
+      const dateLabel = eventDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const timeLabel = event.event_time ? new Date(`1970-01-01T${event.event_time}`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : 'TBD';
+      const dotColors = ['#c9a84c', '#2e9e6f', '#4a7fd4', '#c94040', '#8b5cf6'];
+      return `<div class="event-item"><div class="event-dot" style="background:${dotColors[index % dotColors.length]}"></div><div><h6>${event.title}</h6><p><i class="bi bi-clock"></i> ${dateLabel} · ${timeLabel}</p></div><span class="event-date">${dateLabel}</span></div>`;
+    }).join('');
+  }
+
+  async function fetchLiveAnnouncements() {
+    if (!supabase) return;
+    const { data, error } = await supabase
+      .from('announcements')
+      .select('title, body, created_at')
+      .order('created_at', { ascending: false })
+      .limit(5);
+
+    const container = document.getElementById('live-announcements-list');
+
+    if (error) {
+      console.error('Error loading announcements:', error);
+      container.innerHTML = '<div style="padding:20px;color:#b94a4a;font-size:.8rem">Unable to load announcements.</div>';
+      return;
+    }
+
+    const items = data || [];
+    if (!items.length) {
+      container.innerHTML = '<div style="padding:20px;color:#7a8ba0;font-size:.8rem">No announcements yet.</div>';
+      return;
+    }
+
+    container.innerHTML = items.map((item, index) => {
+      const colors = [
+        { border: 'var(--gold)', bg: '#fdf9f2' },
+        { border: '#4a7fd4', bg: '#f0f4fc' },
+        { border: '#2e9e6f', bg: '#ecf8f2' }
+      ];
+      const style = colors[index % colors.length];
+      const created = item.created_at ? new Date(item.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+      return `<div style="padding:14px 18px;border-left:3px solid ${style.border};margin:12px;border-radius:0 8px 8px 0;background:${style.bg}"><h6 style="font-size:.84rem;font-weight:700;color:var(--navy);margin-bottom:3px">${item.title}</h6><p style="font-size:.74rem;color:#7a8ba0;margin:0">${item.body || ''}</p><small style="font-size:.68rem;color:#bbb;margin-top:5px;display:block">${created}</small></div>`;
+    }).join('');
+  }
+
+  async function fetchLiveGiving() {
+    if (!supabase || !currentMemberId) return;
+    const currentYear = new Date().getFullYear();
+    const startOfYear = `${currentYear}-01-01`;
+
+    const { data, error } = await supabase
+      .from('giving')
+      .select('type, amount, currency, giving_date, payment_method')
+      .eq('member_id', currentMemberId)
+      .order('giving_date', { ascending: false })
+      .limit(20);
+
+    const tbody = document.getElementById('member-giving-tbody');
+
+    if (error) {
+      console.error('Error loading giving:', error);
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#b94a4a">Unable to load giving records.</td></tr>';
+      return;
+    }
+
+    const rows = data || [];
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#7a8ba0">No giving records yet.</td></tr>';
+      document.getElementById('giving-ytd-total').textContent = '$0.00';
+      document.getElementById('giving-ytd-count').textContent = `0 transactions · ${currentYear}`;
+      document.getElementById('giving-ytd-tithe').textContent = '$0.00';
+      document.getElementById('giving-ytd-offering').textContent = '$0.00';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(row => {
+      const dateText = row.giving_date ? new Date(row.giving_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A';
+      return `<tr><td>${row.type || 'Giving'}</td><td style="color:#1a8a57;font-weight:700">${formatAmountByCurrency(row.currency || 'USD', row.amount || 0)}</td><td>${dateText}</td><td>${row.payment_method || 'N/A'}</td></tr>`;
+    }).join('');
+
+    const ytdRows = rows.filter(row => row.giving_date && row.giving_date >= startOfYear);
+    const ytdTotalUSD = ytdRows.filter(v => (v.currency || 'USD') === 'USD').reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const ytdTotalLRD = ytdRows.filter(v => v.currency === 'LRD').reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const ytdTitheUSD = ytdRows.filter(v => v.type === 'Tithe' && (v.currency || 'USD') === 'USD').reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const ytdOfferingUSD = ytdRows.filter(v => v.type === 'Offering' && (v.currency || 'USD') === 'USD').reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+    document.getElementById('giving-ytd-total').textContent = ytdTotalLRD > 0
+      ? `${formatAmountByCurrency('USD', ytdTotalUSD)} · ${formatAmountByCurrency('LRD', ytdTotalLRD)}`
+      : formatAmountByCurrency('USD', ytdTotalUSD);
+    document.getElementById('giving-ytd-count').textContent = `${ytdRows.length} transactions · ${currentYear}`;
+    document.getElementById('giving-ytd-tithe').textContent = formatAmountByCurrency('USD', ytdTitheUSD);
+    document.getElementById('giving-ytd-offering').textContent = formatAmountByCurrency('USD', ytdOfferingUSD);
+  }
+
+  async function fetchLiveAttendance() {
+    if (!supabase || !currentMemberId) return;
+
+    const today = new Date().toISOString().split('T')[0];
+    const { data: eventsData, error: eventsError } = await supabase
+      .from('events')
+      .select('id, title, event_date')
+      .lte('event_date', today)
+      .order('event_date', { ascending: false })
+      .limit(20);
+
+    if (eventsError) {
+      console.error('Error loading events for attendance:', eventsError);
+      document.getElementById('attendance-tbody').innerHTML = '<tr><td colspan="3" style="text-align:center;color:#b94a4a">Unable to load attendance records.</td></tr>';
+      return;
+    }
+
+    const events = eventsData || [];
+    const eventIds = events.map(event => event.id);
+
+    if (!eventIds.length) {
+      document.getElementById('attendance-rate').textContent = '0%';
+      document.getElementById('attendance-fill').style.width = '0%';
+      document.getElementById('attendance-summary').textContent = '0 of 0 services attended';
+      document.getElementById('attendance-tbody').innerHTML = '<tr><td colspan="3" style="text-align:center;color:#7a8ba0">No attendance data yet.</td></tr>';
+      return;
+    }
+
+    const { data: attendanceData, error: attendanceError } = await supabase
+      .from('attendance')
+      .select('event_id')
+      .eq('member_id', currentMemberId)
+      .in('event_id', eventIds);
+
+    if (attendanceError) {
+      console.error('Error loading attendance records:', attendanceError);
+      document.getElementById('attendance-tbody').innerHTML = '<tr><td colspan="3" style="text-align:center;color:#b94a4a">Unable to load attendance records.</td></tr>';
+      return;
+    }
+
+    const presentSet = new Set((attendanceData || []).map(item => item.event_id));
+    const presentCount = events.filter(event => presentSet.has(event.id)).length;
+    const totalCount = events.length;
+    const rate = totalCount ? Math.round((presentCount / totalCount) * 100) : 0;
+
+    document.getElementById('attendance-rate').textContent = `${rate}%`;
+    document.getElementById('attendance-fill').style.width = `${rate}%`;
+    document.getElementById('attendance-summary').textContent = `${presentCount} of ${totalCount} services attended`;
+
+    document.getElementById('attendance-tbody').innerHTML = events.slice(0, 10).map(event => {
+      const isPresent = presentSet.has(event.id);
+      const dateText = event.event_date ? new Date(event.event_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A';
+      const badge = isPresent
+        ? '<span style="background:#e4f5ee;color:#1a6b45;font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:20px">Present</span>'
+        : '<span style="background:#fdeaea;color:#b94a4a;font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:20px">Absent</span>';
+      return `<tr><td>${event.title}</td><td>${dateText}</td><td>${badge}</td></tr>`;
+    }).join('');
+  }
+
+  async function fetchLivePrayerRequests() {
+    if (!supabase || !currentUser?.email) return;
+    const userDisplayName = currentUser.name || currentUser.email;
+
+    const { data, error } = await supabase
+      .from('prayer_requests')
+      .select('member_name, request, category, visibility, created_at')
+      .or(`member_name.eq.${currentUser.email},member_name.eq.${userDisplayName}`)
+      .order('created_at', { ascending: false })
+      .limit(20);
+
+    const container = document.getElementById('prayer-requests-list');
+    if (error) {
+      console.error('Error loading prayer requests:', error);
+      container.innerHTML = '<div style="padding:20px;color:#b94a4a;font-size:.8rem">Unable to load prayer requests.</div>';
+      return;
+    }
+
+    const rows = data || [];
+    if (!rows.length) {
+      container.innerHTML = '<div style="padding:20px;color:#7a8ba0;font-size:.8rem">No prayer requests yet. Submit one using the button above.</div>';
+      return;
+    }
+
+    const badgeClass = {
+      Health: 'p-health',
+      Family: 'p-family',
+      Finance: 'p-finance',
+      Salvation: 'p-other',
+      Other: 'p-other'
+    };
+
+    container.innerHTML = rows.map(item => {
+      const created = item.created_at ? new Date(item.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A';
+      const category = item.category || 'Other';
+      return `<div class="prayer-item"><div class="d-flex justify-content-between align-items-start mb-1"><h6>${category} Request</h6><span class="prayer-badge ${badgeClass[category] || 'p-other'}">${category}</span></div><p>${item.request || ''}</p><small style="color:#bbb;font-size:.68rem;margin-top:6px;display:block"><i class="bi bi-clock"></i> Submitted ${created} · ${item.visibility || 'Prayer Team Only'}</small></div>`;
+    }).join('');
+  }
+
+  async function savePrayerRequest() {
+    if (!supabase || !currentUser) return;
+    const request = document.getElementById('prayer-request-text').value.trim();
+    const category = document.getElementById('prayer-category').value;
+    const visibility = document.getElementById('prayer-visibility').value;
+    const btn = document.getElementById('submit-prayer-btn');
+
+    if (!request) {
+      alert('Please enter a prayer request.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass"></i> Submitting...';
+
+    const memberName = currentUser.name || currentUser.email;
+    const { error } = await supabase
+      .from('prayer_requests')
+      .insert({
+        member_name: memberName,
+        request,
+        category,
+        visibility
+      });
+
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-bookmark-heart"></i> Submit';
+
+    if (error) {
+      alert(`Unable to submit prayer request: ${error.message}`);
+      return;
+    }
+
+    document.getElementById('prayer-request-text').value = '';
+    document.getElementById('prayer-category').value = 'Health';
+    document.getElementById('prayer-visibility').value = 'Prayer Team Only';
+
+    const modalEl = document.getElementById('modal-prayer');
+    const modalInstance = bootstrap.Modal.getInstance(modalEl);
+    if (modalInstance) modalInstance.hide();
+
+    await fetchLivePrayerRequests();
+  }
+
+  function subscribeToLiveUpdates() {
+    if (!supabase) return;
+    supabase
+      .channel('member-portal-live-updates')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, () => fetchLiveEvents())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'announcements' }, () => fetchLiveAnnouncements())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'giving' }, () => fetchLiveGiving())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance' }, () => fetchLiveAttendance())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'prayer_requests' }, () => fetchLivePrayerRequests())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, () => fetchMemberProfile())
+      .subscribe();
+  }
+
+  // Load session and live data
+  window.addEventListener('load', async () => {
+    const isAuthenticated = await checkAuthentication();
+    if (!isAuthenticated) return;
+
+    const raw = sessionStorage.getItem('cms_user');
+    if (!raw) return;
+
+    currentUser = JSON.parse(raw);
+    setHeroUser(currentUser);
+
+    await fetchMemberProfile();
+    await fetchLiveEvents();
+    await fetchLiveAnnouncements();
+    await fetchLiveGiving();
+    await fetchLiveAttendance();
+    await fetchLivePrayerRequests();
+    subscribeToLiveUpdates();
+  });
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.portal-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  async function saveProfile() {
+    if (!supabase || !currentMemberId || !currentUser?.email) {
+      alert('Unable to save profile right now. Please refresh and try again.');
+      return;
+    }
+
+    const firstName = document.getElementById('p-firstname').value.trim();
+    const lastName = document.getElementById('p-lastname').value.trim();
+    const phone = document.getElementById('p-phone').value.trim();
+    const dob = document.getElementById('p-dob').value;
+    const department = document.getElementById('p-department').value;
+    const address = document.getElementById('p-address').value.trim();
+    const currentPassword = document.getElementById('p-current-password').value;
+    const newPassword = document.getElementById('p-new-password').value;
+    const confirmPassword = document.getElementById('p-confirm-password').value;
+    const wantsPasswordChange = Boolean(currentPassword || newPassword || confirmPassword);
+
+    if (!firstName || !lastName) {
+      alert('First name and last name are required.');
+      return;
+    }
+
+    if (wantsPasswordChange) {
+      if (!currentPassword || !newPassword || !confirmPassword) {
+        alert('To change password, fill Current, New, and Confirm password fields.');
+        return;
+      }
+      if (newPassword.length < 8) {
+        alert('New password must be at least 8 characters.');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        alert('New password and confirm password do not match.');
+        return;
+      }
+      if (currentPassword === newPassword) {
+        alert('New password must be different from current password.');
+        return;
+      }
+    }
+
+    const saveBtn = document.getElementById('save-profile-btn');
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '<i class="bi bi-hourglass"></i> Saving...';
+
+    const { error } = await supabase
+      .from('members')
+      .update({
+        first_name: firstName,
+        last_name: lastName,
+        phone: phone || null,
+        date_of_birth: dob || null,
+        department: department || null,
+        address: address || null
+      })
+      .eq('id', currentMemberId)
+      .eq('email', currentUser.email);
+
+    saveBtn.disabled = false;
+    saveBtn.innerHTML = '<i class="bi bi-check2"></i> Save Changes';
+
+    if (error) {
+      alert(`Unable to save profile: ${error.message}`);
+      return;
+    }
+
+    if (wantsPasswordChange) {
+      const { error: reauthError } = await supabase.auth.signInWithPassword({
+        email: currentUser.email,
+        password: currentPassword
+      });
+
+      if (reauthError) {
+        alert('Profile saved, but current password is incorrect. Password was not changed.');
+        return;
+      }
+
+      const { error: passwordError } = await supabase.auth.updateUser({ password: newPassword });
+      if (passwordError) {
+        alert(`Profile saved, but password update failed: ${passwordError.message}`);
+        return;
+      }
+
+      document.getElementById('p-current-password').value = '';
+      document.getElementById('p-new-password').value = '';
+      document.getElementById('p-confirm-password').value = '';
+    }
+
+    currentUser.name = `${firstName} ${lastName}`.trim();
+    sessionStorage.setItem('cms_user', JSON.stringify(currentUser));
+
+    setHeroUser(currentUser);
+    await fetchMemberProfile();
+
+    const alertBox = document.getElementById('profile-alert');
+    alertBox.innerHTML = wantsPasswordChange
+      ? '<i class="bi bi-check-circle me-2"></i>Profile and password updated successfully!'
+      : '<i class="bi bi-check-circle me-2"></i>Profile updated successfully!';
+    alertBox.style.display = 'block';
+    setTimeout(() => alertBox.style.display = 'none', 3000);
+  }
+
+  async function logout() {
+    try {
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
+      sessionStorage.removeItem('cms_user');
+      window.location.href = 'login.html';
+    } catch (err) {
+      console.error('Logout error:', err);
+      sessionStorage.removeItem('cms_user');
+      window.location.href = 'login.html';
+    }
+  }
+</script>
+</body>
+</html>

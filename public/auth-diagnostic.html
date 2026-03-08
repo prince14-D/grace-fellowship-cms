@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auth Diagnostic - Grace Fellowship CMS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: #f8f9fa;
+      font-family: 'Courier New', monospace;
+      padding: 20px;
+    }
+    .diagnostic-card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .status-ok { color: #10b981; font-weight: bold; }
+    .status-error { color: #ef4444; font-weight: bold; }
+    .status-warning { color: #f59e0b; font-weight: bold; }
+    .code-block {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 15px;
+      border-radius: 6px;
+      font-size: 13px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    .test-btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    .test-btn:hover { background: #2563eb; }
+    .info-label {
+      font-weight: bold;
+      color: #64748b;
+      margin-right: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔐 Authentication Diagnostic Tool</h1>
+    <p class="text-muted">Grace Fellowship CMS - Debug Authentication Issues</p>
+
+    <!-- Supabase Connection -->
+    <div class="diagnostic-card">
+      <h3>1️⃣ Supabase Connection</h3>
+      <div id="supabase-status">Checking...</div>
+      <div class="code-block" id="supabase-config"></div>
+    </div>
+
+    <!-- Current Session -->
+    <div class="diagnostic-card">
+      <h3>2️⃣ Current Session</h3>
+      <div id="session-status">Checking...</div>
+      <div class="code-block" id="session-details"></div>
+      <button class="test-btn" onclick="checkSession()">Refresh Session</button>
+      <button class="test-btn" onclick="clearSession()" style="background:#ef4444">Clear Session</button>
+    </div>
+
+    <!-- Database Test -->
+    <div class="diagnostic-card">
+      <h3>3️⃣ Database Connection</h3>
+      <div id="db-status">Not tested yet</div>
+      <button class="test-btn" onclick="testDatabase()">Test Database</button>
+      <div class="code-block" id="db-results" style="display:none"></div>
+    </div>
+
+    <!-- User Account Test -->
+    <div class="diagnostic-card">
+      <h3>4️⃣ Test Login</h3>
+      <input type="email" id="test-email" placeholder="Email" class="form-control mb-2" value="admin@gracefellowship.org">
+      <input type="password" id="test-password" placeholder="Password" class="form-control mb-2" value="Admin123!">
+      <button class="test-btn" onclick="testLogin()">Test Login</button>
+      <div id="login-result" style="margin-top:10px"></div>
+      <div class="code-block" id="login-details" style="display:none"></div>
+    </div>
+
+    <!-- Expected Config -->
+    <div class="diagnostic-card">
+      <h3>5️⃣ Expected Configuration</h3>
+      <p><span class="info-label">Supabase URL:</span> https://fqfqdbrtqigaaddenhjz.supabase.co</p>
+      <p><span class="info-label">Admin Email:</span> (From fresh_start.sql line 159)</p>
+      <p><span class="info-label">Admin Password:</span> (From fresh_start.sql line 160)</p>
+      <p><span class="info-label">Required Tables:</span> members, giving, events, attendance, groups, volunteers, announcements, prayer_requests</p>
+      <hr>
+      <h4>Quick Fix Steps:</h4>
+      <ol>
+        <li>Edit <code>database/fresh_start.sql</code> lines 159-160 with your credentials</li>
+        <li>Run the entire <code>fresh_start.sql</code> in Supabase SQL Editor</li>
+        <li>Wait for "Admin user is ready!" message</li>
+        <li>Use the test login above with your credentials</li>
+        <li>Go to <a href="login.html">login.html</a> and login normally</li>
+      </ol>
+    </div>
+
+    <!-- Actions -->
+    <div class="diagnostic-card">
+      <h3>6️⃣ Quick Actions</h3>
+      <button class="test-btn" onclick="window.location.href='login.html'">Go to Login Page</button>
+      <button class="test-btn" onclick="window.location.href='index.html'">Go to Admin Dashboard</button>
+      <button class="test-btn" onclick="runFullDiagnostic()" style="background:#10b981">Run Full Diagnostic</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0"></script>
+  <script>
+    const SUPABASE_URL = 'https://fqfqdbrtqigaaddenhjz.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_JoTPHzVPx_CRhWfjEecdkA_hXY8hVmh';
+    const hasSupabaseLibrary = typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function';
+    const supabase = hasSupabaseLibrary ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+    // Check Supabase Connection
+    function checkSupabaseConnection() {
+      const statusEl = document.getElementById('supabase-status');
+      const configEl = document.getElementById('supabase-config');
+
+      if (!hasSupabaseLibrary) {
+        statusEl.innerHTML = '<span class="status-error">❌ ERROR: Supabase library not loaded</span>';
+        configEl.textContent = 'Cannot load library from CDN. Check internet connection.';
+        return false;
+      }
+
+      if (!supabase) {
+        statusEl.innerHTML = '<span class="status-error">❌ ERROR: Supabase client not created</span>';
+        configEl.textContent = 'Client initialization failed.';
+        return false;
+      }
+
+      statusEl.innerHTML = '<span class="status-ok">✅ Connected to Supabase</span>';
+      configEl.textContent = `URL: ${SUPABASE_URL}\nKey: ${SUPABASE_KEY.substring(0, 20)}...`;
+      return true;
+    }
+
+    // Check Current Session
+    async function checkSession() {
+      const statusEl = document.getElementById('session-status');
+      const detailsEl = document.getElementById('session-details');
+
+      statusEl.innerHTML = 'Checking session...';
+
+      try {
+        const { data: { session }, error } = await supabase.auth.getSession();
+        
+        if (error) {
+          statusEl.innerHTML = '<span class="status-error">❌ Session Error</span>';
+          detailsEl.textContent = `Error: ${error.message}`;
+          return;
+        }
+
+        if (!session) {
+          statusEl.innerHTML = '<span class="status-warning">⚠️ No Active Session</span>';
+          detailsEl.textContent = 'Not logged in. SessionStorage may be empty.';
+          
+          const stored = sessionStorage.getItem('cms_user');
+          if (stored) {
+            detailsEl.textContent += '\n\nFound sessionStorage:\n' + JSON.stringify(JSON.parse(stored), null, 2);
+          }
+          return;
+        }
+
+        statusEl.innerHTML = '<span class="status-ok">✅ Active Session Found</span>';
+        detailsEl.textContent = JSON.stringify({
+          user: {
+            id: session.user.id,
+            email: session.user.email,
+            role: session.user.user_metadata?.role,
+            name: `${session.user.user_metadata?.first_name || ''} ${session.user.user_metadata?.last_name || ''}`,
+            created: session.user.created_at
+          },
+          expires: session.expires_at
+        }, null, 2);
+      } catch (err) {
+        statusEl.innerHTML = '<span class="status-error">❌ Exception</span>';
+        detailsEl.textContent = err.message;
+      }
+    }
+
+    // Clear Session
+    function clearSession() {
+      sessionStorage.removeItem('cms_user');
+      if (supabase) {
+        supabase.auth.signOut();
+      }
+      checkSession();
+      alert('Session cleared!');
+    }
+
+    // Test Database
+    async function testDatabase() {
+      const statusEl = document.getElementById('db-status');
+      const resultsEl = document.getElementById('db-results');
+      
+      statusEl.innerHTML = 'Testing database...';
+      resultsEl.style.display = 'block';
+      resultsEl.textContent = 'Running queries...';
+
+      try {
+        const tables = ['members', 'giving', 'events'];
+        let results = '';
+
+        for (const table of tables) {
+          const { data, error, count } = await supabase
+            .from(table)
+            .select('*', { count: 'exact', head: true });
+
+          if (error) {
+            results += `❌ ${table}: ${error.message}\n`;
+          } else {
+            results += `✅ ${table}: ${count !== null ? count : 0} records\n`;
+          }
+        }
+
+        statusEl.innerHTML = '<span class="status-ok">✅ Database Test Complete</span>';
+        resultsEl.textContent = results;
+      } catch (err) {
+        statusEl.innerHTML = '<span class="status-error">❌ Database Error</span>';
+        resultsEl.textContent = err.message;
+      }
+    }
+
+    // Test Login
+    async function testLogin() {
+      const email = document.getElementById('test-email').value.trim();
+      const password = document.getElementById('test-password').value;
+      const resultEl = document.getElementById('login-result');
+      const detailsEl = document.getElementById('login-details');
+
+      if (!email || !password) {
+        resultEl.innerHTML = '<span class="status-error">Please enter email and password</span>';
+        return;
+      }
+
+      resultEl.innerHTML = 'Testing login...';
+      detailsEl.style.display = 'none';
+
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+        if (error) {
+          resultEl.innerHTML = `<span class="status-error">❌ Login Failed: ${error.message}</span>`;
+          detailsEl.style.display = 'block';
+          detailsEl.textContent = JSON.stringify(error, null, 2);
+          return;
+        }
+
+        const role = data?.user?.user_metadata?.role || 'No role assigned';
+        const name = `${data?.user?.user_metadata?.first_name || ''} ${data?.user?.user_metadata?.last_name || ''}`.trim();
+
+        resultEl.innerHTML = '<span class="status-ok">✅ Login Successful!</span>';
+        detailsEl.style.display = 'block';
+        detailsEl.textContent = JSON.stringify({
+          email: data.user.email,
+          role: role,
+          name: name || 'No name',
+          user_id: data.user.id,
+          created_at: data.user.created_at
+        }, null, 2);
+
+        // Check member status if role is member
+        if (role === 'member') {
+          const { data: memberData, error: memberError } = await supabase
+            .from('members')
+            .select('status')
+            .eq('email', email)
+            .maybeSingle();
+
+          if (memberError) {
+            resultEl.innerHTML += '<br><span class="status-error">⚠️ Member check failed: ' + memberError.message + '</span>';
+          } else if (!memberData || memberData.status !== 'active') {
+            resultEl.innerHTML += '<br><span class="status-warning">⚠️ Member status: ' + (memberData?.status || 'not found') + '</span>';
+          }
+        }
+
+        await checkSession();
+      } catch (err) {
+        resultEl.innerHTML = `<span class="status-error">❌ Exception: ${err.message}</span>`;
+      }
+    }
+
+    // Run Full Diagnostic
+    async function runFullDiagnostic() {
+      checkSupabaseConnection();
+      await checkSession();
+      await testDatabase();
+    }
+
+    // Run on page load
+    window.addEventListener('load', () => {
+      checkSupabaseConnection();
+      checkSession();
+    });
+  </script>
+</body>
+</html>

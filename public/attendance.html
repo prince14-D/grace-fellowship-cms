@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Attendance — Grace Fellowship CMS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0d1b2e; --navy-mid: #162540; --navy-light: #1e3358;
+      --gold: #c9a84c; --gold-light: #e8c97a; --ivory: #faf7f0;
+      --card-radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Lato', sans-serif; background: var(--ivory); color: var(--navy); }
+
+    /* TOP BAR */
+    .topbar {
+      background: white; padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #e8e0d0;
+      position: sticky; top: 0; z-index: 50;
+      box-shadow: 0 2px 12px rgba(13,27,46,.05);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      display: flex; align-items: center; gap: 6px;
+      font-size: .78rem; font-weight: 700; color: #7a8ba0;
+      text-decoration: none; text-transform: uppercase; letter-spacing: .06em;
+      transition: color .2s;
+    }
+    .back-btn:hover { color: var(--navy); }
+    .topbar-title { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--navy); font-weight: 600; }
+
+    /* CONTENT */
+    .content { padding: 28px; }
+
+    /* EVENT PICKER */
+    .event-picker {
+      background: white; border-radius: var(--card-radius);
+      border: 1px solid #ede8de; padding: 20px 24px; margin-bottom: 24px;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .event-picker label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--navy); flex-shrink: 0; }
+    .event-picker select, .event-picker input {
+      border-radius: 8px; border: 1.5px solid #ddd6c8;
+      font-size: .86rem; padding: 9px 14px;
+      transition: border-color .2s;
+    }
+    .event-picker select:focus, .event-picker input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,.12); outline: none; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), #b8952e); color: white; border: none; border-radius: 8px; padding: 9px 20px; font-size: .82rem; font-weight: 700; cursor: pointer; transition: all .2s; display: inline-flex; align-items: center; gap: 7px; }
+    .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(201,168,76,.35); }
+    .btn-navy { background: var(--navy); color: white; border: none; border-radius: 8px; padding: 9px 20px; font-size: .82rem; font-weight: 700; cursor: pointer; transition: all .2s; display: inline-flex; align-items: center; gap: 7px; }
+    .btn-navy:hover { background: var(--navy-light); transform: translateY(-1px); }
+
+    /* STATS ROW */
+    .attend-stat {
+      background: white; border-radius: var(--card-radius);
+      border: 1px solid #ede8de; padding: 18px 20px; text-align: center;
+    }
+    .attend-stat .val { font-family: 'Cinzel', serif; font-size: 2rem; font-weight: 700; color: var(--navy); line-height: 1; }
+    .attend-stat .lbl { font-size: .7rem; color: #7a8ba0; text-transform: uppercase; letter-spacing: .06em; margin-top: 5px; }
+    .attend-stat .bar { height: 5px; background: #e8e0d0; border-radius: 10px; margin-top: 10px; overflow: hidden; }
+    .attend-stat .bar-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); transition: width 1s ease; }
+
+    /* SECTION */
+    .section-title {
+      font-family: 'Cinzel', serif; font-size: .95rem; color: var(--navy); font-weight: 600;
+      margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+    }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, #e8e0d0, transparent); }
+
+    /* SEARCH + FILTER */
+    .search-bar {
+      display: flex; gap: 10px; align-items: center;
+      margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 200px; }
+    .search-wrap input { width: 100%; padding-left: 36px; border-radius: 8px; border: 1.5px solid #ddd6c8; font-size: .84rem; padding-top: 9px; padding-bottom: 9px; }
+    .search-wrap input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,.12); outline: none; }
+    .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #aaa; font-size: .9rem; }
+    .filter-chip {
+      padding: 7px 14px; border-radius: 20px; font-size: .76rem; font-weight: 700;
+      cursor: pointer; border: 1.5px solid #ddd6c8; background: white; color: #7a8ba0;
+      transition: all .2s; white-space: nowrap;
+    }
+    .filter-chip.active { background: var(--navy); color: var(--gold-light); border-color: var(--navy); }
+    .filter-chip:hover:not(.active) { border-color: var(--gold); color: var(--navy); }
+
+    /* ATTENDANCE LIST */
+    .attend-list {
+      background: white; border-radius: var(--card-radius);
+      border: 1px solid #ede8de; overflow: hidden;
+    }
+    .attend-list-header {
+      background: var(--navy); padding: 12px 20px;
+      display: grid; grid-template-columns: 1fr 1fr auto auto;
+      gap: 12px; align-items: center;
+    }
+    .attend-list-header span {
+      font-family: 'Cinzel', serif; font-size: .68rem;
+      letter-spacing: .12em; color: var(--gold-light); font-weight: 600;
+      text-transform: uppercase;
+    }
+    .attend-row {
+      display: grid; grid-template-columns: 1fr 1fr auto auto;
+      gap: 12px; align-items: center;
+      padding: 13px 20px;
+      border-bottom: 1px solid #f0ece4;
+      transition: background .15s;
+    }
+    .attend-row:last-child { border-bottom: none; }
+    .attend-row:hover { background: #fdf9f2; }
+    .member-cell { display: flex; align-items: center; gap: 10px; }
+    .avatar-sm {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy-light), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-size: .68rem; color: white; font-weight: 700; flex-shrink: 0;
+    }
+    .member-name { font-size: .86rem; font-weight: 700; color: var(--navy); }
+    .member-dept { font-size: .72rem; color: #7a8ba0; }
+
+    /* TOGGLE SWITCH */
+    .toggle-wrap { display: flex; align-items: center; gap: 8px; }
+    .toggle { position: relative; display: inline-block; width: 44px; height: 24px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #ddd6c8; border-radius: 24px;
+      transition: .3s;
+    }
+    .toggle-slider:before {
+      position: absolute; content: '';
+      height: 18px; width: 18px; border-radius: 50%;
+      left: 3px; bottom: 3px;
+      background: white; transition: .3s;
+      box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    }
+    .toggle input:checked + .toggle-slider { background: #2e9e6f; }
+    .toggle input:checked + .toggle-slider:before { transform: translateX(20px); }
+    .toggle-label { font-size: .76rem; font-weight: 700; }
+    .toggle-label.present { color: #2e9e6f; }
+    .toggle-label.absent { color: #bbb; }
+
+    /* SELECT ALL BAR */
+    .bulk-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 20px; background: #f7efd8; border-bottom: 1px solid #ede8de;
+      font-size: .8rem; color: #8a5e10; font-weight: 700;
+    }
+    .bulk-bar-btns { display: flex; gap: 8px; }
+    .bulk-btn {
+      padding: 5px 12px; border-radius: 6px; font-size: .74rem; font-weight: 700;
+      cursor: pointer; border: none; transition: all .2s;
+    }
+    .bulk-mark-all { background: #2e9e6f; color: white; }
+    .bulk-clear-all { background: #e05252; color: white; }
+    .bulk-mark-all:hover { background: #247d58; }
+    .bulk-clear-all:hover { background: #c43c3c; }
+
+    /* SAVE BANNER */
+    .save-banner {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--navy); color: white; border-radius: 50px;
+      padding: 14px 28px; display: flex; align-items: center; gap: 14px;
+      box-shadow: 0 8px 30px rgba(13,27,46,.3); z-index: 200;
+      transition: all .3s ease; opacity: 0; pointer-events: none;
+      white-space: nowrap;
+    }
+    .save-banner.visible { opacity: 1; pointer-events: all; }
+    .save-banner span { font-size: .86rem; }
+    .save-banner .count { font-family: 'Cinzel', serif; color: var(--gold-light); font-weight: 700; }
+    .save-btn { background: var(--gold); color: var(--navy); border: none; border-radius: 25px; padding: 8px 20px; font-size: .8rem; font-weight: 700; cursor: pointer; transition: all .2s; }
+    .save-btn:hover { background: var(--gold-light); }
+
+    /* TOAST */
+    .toast-msg {
+      position: fixed; top: 80px; right: 24px;
+      background: #2e9e6f; color: white; border-radius: 12px;
+      padding: 14px 20px; font-size: .84rem; font-weight: 700;
+      box-shadow: 0 6px 24px rgba(0,0,0,.15); z-index: 300;
+      transition: all .3s; opacity: 0; transform: translateX(30px);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .toast-msg.show { opacity: 1; transform: translateX(0); }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .attend-row { animation: fadeIn .25s ease both; }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <a class="back-btn" href="index.html"><i class="bi bi-arrow-left"></i> Back</a>
+    <span style="color:#e8e0d0">|</span>
+    <span class="topbar-title">Attendance Tracker</span>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="btn-navy" onclick="exportAttendance()"><i class="bi bi-download"></i> Export CSV</button>
+    <button class="btn-gold" onclick="saveAttendance()"><i class="bi bi-check2-all"></i> Save Attendance</button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- EVENT PICKER -->
+  <div class="event-picker">
+    <label>Service / Event</label>
+    <select id="event-select" onchange="loadEvent()" style="min-width:220px">
+      <option value="1">Sunday Worship Service — Mar 10, 2024</option>
+      <option value="2">Youth Bible Study — Mar 12, 2024</option>
+      <option value="3">Community Outreach — Mar 15, 2024</option>
+      <option value="4">Annual Thanksgiving — Mar 17, 2024</option>
+    </select>
+    <label>Date</label>
+    <input type="date" value="2024-03-10" style="width:160px"/>
+    <button class="btn-gold" style="margin-left:auto"><i class="bi bi-plus-circle"></i> New Event</button>
+  </div>
+
+  <!-- STATS -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="attend-stat">
+        <div class="val" id="stat-total">248</div>
+        <div class="lbl">Total Members</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="attend-stat">
+        <div class="val" style="color:#2e9e6f" id="stat-present">0</div>
+        <div class="lbl">Present</div>
+        <div class="bar"><div class="bar-fill" id="bar-present" style="width:0%;background:linear-gradient(90deg,#2e9e6f,#52c896)"></div></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="attend-stat">
+        <div class="val" style="color:#e05252" id="stat-absent">248</div>
+        <div class="lbl">Absent</div>
+        <div class="bar"><div class="bar-fill" id="bar-absent" style="width:100%;background:linear-gradient(90deg,#e05252,#f07a7a)"></div></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="attend-stat">
+        <div class="val" id="stat-rate">0%</div>
+        <div class="lbl">Attendance Rate</div>
+        <div class="bar"><div class="bar-fill" id="bar-rate" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIST -->
+  <div class="section-title">Member Roll Call</div>
+
+  <div class="search-bar">
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input type="text" id="search-input" placeholder="Search members…" oninput="filterMembers()"/>
+    </div>
+    <button class="filter-chip active" onclick="setFilter('all', this)">All (248)</button>
+    <button class="filter-chip" onclick="setFilter('present', this)">Present <span id="chip-present">0</span></button>
+    <button class="filter-chip" onclick="setFilter('absent', this)">Absent <span id="chip-absent">248</span></button>
+    <button class="filter-chip" onclick="setFilter('choir', this)">Choir</button>
+    <button class="filter-chip" onclick="setFilter('ushers', this)">Ushers</button>
+    <button class="filter-chip" onclick="setFilter('youth', this)">Youth</button>
+  </div>
+
+  <div class="attend-list">
+    <div class="bulk-bar">
+      <span>✟ Quick actions for this service</span>
+      <div class="bulk-bar-btns">
+        <button class="bulk-btn bulk-mark-all" onclick="markAll(true)"><i class="bi bi-check-all"></i> Mark All Present</button>
+        <button class="bulk-btn bulk-clear-all" onclick="markAll(false)"><i class="bi bi-x-circle"></i> Clear All</button>
+      </div>
+    </div>
+    <div class="attend-list-header">
+      <span>Member</span>
+      <span>Department</span>
+      <span>Attendance</span>
+      <span>Time</span>
+    </div>
+    <div id="members-list"></div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- SAVE BANNER -->
+<div class="save-banner" id="save-banner">
+  <span><span class="count" id="banner-count">0</span> members marked present</span>
+  <button class="save-btn" onclick="saveAttendance()"><i class="bi bi-check2"></i> Save Now</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast-msg" id="toast"><i class="bi bi-check-circle-fill"></i> Attendance saved successfully!</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0"></script>
+<script>
+const SUPABASE_URL = 'https://fqfqdbrtqigaaddenhjz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_JoTPHzVPx_CRhWfjEecdkA_hXY8hVmh';
+const hasSupabaseLibrary = typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function';
+const supabase = hasSupabaseLibrary ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+// Authentication Guard
+async function checkAuthentication() {
+  const userStr = sessionStorage.getItem('cms_user');
+  if (!userStr) {
+    window.location.href = 'login.html';
+    return false;
+  }
+
+  const currentUser = JSON.parse(userStr);
+  
+  // Only admin and pastor can access attendance page
+  if (!['admin', 'pastor'].includes(currentUser.role)) {
+    alert('Access denied. Only Admin and Pastor can access attendance tracking.');
+    window.location.href = 'login.html';
+    return false;
+  }
+
+  // Verify with Supabase
+  if (supabase) {
+    try {
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error || !session) {
+        sessionStorage.removeItem('cms_user');
+        window.location.href = 'login.html';
+        return false;
+      }
+    } catch (err) {
+      console.error('Auth check failed:', err);
+      sessionStorage.removeItem('cms_user');
+      window.location.href = 'login.html';
+      return false;
+    }
+  }
+
+  return true;
+}
+
+// Run auth check immediately
+checkAuthentication();
+
+const members = [
+  { id:1, initials:'AO', name:'Adaeze Okonkwo',   dept:'Choir',         present:false, time:'' },
+  { id:2, initials:'EB', name:'Emmanuel Bello',    dept:'Ushers',        present:false, time:'' },
+  { id:3, initials:'CN', name:'Chiamaka Nwosu',    dept:'Youth',         present:false, time:'' },
+  { id:4, initials:'GI', name:'Grace Ikenna',      dept:'Prayer Team',   present:false, time:'' },
+  { id:5, initials:'TO', name:'Tunde Olatunji',    dept:'Media',         present:false, time:'' },
+  { id:6, initials:'FK', name:'Fatima Kabiru',     dept:"Children's",    present:false, time:'' },
+  { id:7, initials:'BO', name:'Biodun Ogunleye',   dept:'Choir',         present:false, time:'' },
+  { id:8, initials:'ME', name:'Mercy Ezekwesili',  dept:'Ushers',        present:false, time:'' },
+  { id:9, initials:'JA', name:'James Adeleke',     dept:'Youth',         present:false, time:'' },
+  { id:10,initials:'RA', name:'Ruth Afolabi',      dept:'Choir',         present:false, time:'' },
+  { id:11,initials:'SO', name:'Samuel Ojo',        dept:'Media',         present:false, time:'' },
+  { id:12,initials:'PI', name:'Peace Igwe',        dept:'Prayer Team',   present:false, time:'' },
+  { id:13,initials:'DA', name:'Daniel Adetutu',    dept:'Ushers',        present:false, time:'' },
+  { id:14,initials:'HO', name:'Hannah Obinna',     dept:'Youth',         present:false, time:'' },
+  { id:15,initials:'CO', name:'Chuks Ogbonna',     dept:'Choir',         present:false, time:'' },
+];
+
+let currentFilter = 'all';
+let dirty = false;
+
+function renderList(list) {
+  const container = document.getElementById('members-list');
+  if (list.length === 0) {
+    container.innerHTML = '<div style="padding:28px;text-align:center;color:#aaa;font-size:.84rem"><i class="bi bi-search" style="font-size:1.4rem;display:block;margin-bottom:8px"></i>No members found</div>';
+    return;
+  }
+  container.innerHTML = list.map((m, idx) => `
+    <div class="attend-row" style="animation-delay:${idx * 0.03}s" id="row-${m.id}">
+      <div class="member-cell">
+        <div class="avatar-sm">${m.initials}</div>
+        <div>
+          <div class="member-name">${m.name}</div>
+          <div class="member-dept">${m.dept}</div>
+        </div>
+      </div>
+      <div style="font-size:.82rem;color:#7a8ba0">${m.dept}</div>
+      <div>
+        <label class="toggle">
+          <input type="checkbox" ${m.present ? 'checked' : ''} onchange="toggleMember(${m.id}, this.checked)"/>
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="toggle-label ${m.present ? 'present' : 'absent'}" id="lbl-${m.id}">${m.present ? 'Present' : 'Absent'}</span>
+      </div>
+      <div style="font-size:.76rem;color:#aaa" id="time-${m.id}">${m.time || '—'}</div>
+    </div>
+  `).join('');
+}
+
+function getFiltered() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  return members.filter(m => {
+    const matchSearch = m.name.toLowerCase().includes(q) || m.dept.toLowerCase().includes(q);
+    const matchFilter = currentFilter === 'all' ? true
+      : currentFilter === 'present' ? m.present
+      : currentFilter === 'absent' ? !m.present
+      : m.dept.toLowerCase() === currentFilter;
+    return matchSearch && matchFilter;
+  });
+}
+
+function filterMembers() { renderList(getFiltered()); updateStats(); }
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterMembers();
+}
+
+function toggleMember(id, checked) {
+  const m = members.find(x => x.id === id);
+  m.present = checked;
+  m.time = checked ? new Date().toLocaleTimeString('en-NG', { hour:'2-digit', minute:'2-digit' }) : '';
+  document.getElementById(`lbl-${id}`).textContent = checked ? 'Present' : 'Absent';
+  document.getElementById(`lbl-${id}`).className = `toggle-label ${checked ? 'present' : 'absent'}`;
+  document.getElementById(`time-${id}`).textContent = m.time || '—';
+  dirty = true;
+  updateStats();
+  updateChips();
+  updateBanner();
+}
+
+function markAll(val) {
+  const filtered = getFiltered();
+  filtered.forEach(m => {
+    m.present = val;
+    m.time = val ? new Date().toLocaleTimeString('en-NG', { hour:'2-digit', minute:'2-digit' }) : '';
+  });
+  dirty = true;
+  renderList(filtered);
+  updateStats();
+  updateChips();
+  updateBanner();
+}
+
+function updateStats() {
+  const total = members.length;
+  const present = members.filter(m => m.present).length;
+  const absent = total - present;
+  const rate = Math.round((present / total) * 100);
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-present').textContent = present;
+  document.getElementById('stat-absent').textContent = absent;
+  document.getElementById('stat-rate').textContent = rate + '%';
+  document.getElementById('bar-present').style.width = rate + '%';
+  document.getElementById('bar-absent').style.width = (100 - rate) + '%';
+  document.getElementById('bar-rate').style.width = rate + '%';
+}
+
+function updateChips() {
+  const present = members.filter(m => m.present).length;
+  const absent = members.length - present;
+  document.getElementById('chip-present').textContent = present;
+  document.getElementById('chip-absent').textContent = absent;
+}
+
+function updateBanner() {
+  const present = members.filter(m => m.present).length;
+  const banner = document.getElementById('save-banner');
+  document.getElementById('banner-count').textContent = present;
+  if (dirty && present > 0) banner.classList.add('visible');
+  else banner.classList.remove('visible');
+}
+
+function saveAttendance() {
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+  document.getElementById('save-banner').classList.remove('visible');
+  dirty = false;
+  /* Supabase batch insert:
+  const records = members.filter(m => m.present).map(m => ({
+    event_id: currentEventId,
+    member_id: m.id,
+    checked_in_at: new Date().toISOString()
+  }));
+  await supabase.from('attendance').upsert(records);
+  */
+}
+
+function exportAttendance() {
+  const header = 'Name,Department,Status,Check-in Time\n';
+  const rows = members.map(m => `${m.name},${m.dept},${m.present ? 'Present' : 'Absent'},${m.time || '-'}`).join('\n');
+  const blob = new Blob([header + rows], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'attendance.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function loadEvent() {
+  // Reset all attendance when switching events
+  members.forEach(m => { m.present = false; m.time = ''; });
+  dirty = false;
+  renderList(getFiltered());
+  updateStats();
+  updateChips();
+  updateBanner();
+}
+
+// Init
+renderList(members);
+updateStats();
+updateChips();
+</script>
+</body>
+</html>
